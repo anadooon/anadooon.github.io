@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bit Invaders // anadooon LAB</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="crt.css">
+</head>
+<body>
+  <main class="crt-room">
+    <div class="crt-unit">
+      <section class="crt-monitor" id="crt-monitor" aria-label="Monitor CRT Bit Invaders">
+        <div class="crt-bezel">
+          <div class="crt-screen-wrap" id="crt-screen-wrap">
+            <div class="crt-hud">
+              <span id="hud-score">SCORE 0000</span>
+              <span id="hud-lives">LIVES 3</span>
+              <span id="hud-hi">HI 0000</span>
+            </div>
+
+            <canvas id="game-canvas" width="480" height="360"></canvas>
+
+            <div class="crt-overlay" id="crt-overlay">
+              <p class="overlay-title" id="overlay-title">BIT INVADERS</p>
+              <p class="overlay-sub" id="overlay-sub">Pulsa ESPACIO o START</p>
+              <button type="button" class="overlay-btn" id="btn-start">START</button>
+            </div>
+
+            <div class="crt-scanlines" id="crt-scanlines" aria-hidden="true"></div>
+            <div class="crt-vignette" aria-hidden="true"></div>
+            <div class="crt-glass-glare" aria-hidden="true"></div>
+            <div class="crt-power-beam" id="crt-power-beam" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="crt-controls-bar">
+          <div class="crt-left-panel">
+            <div class="crt-speaker" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="crt-brand">ANADOOON // CRT-01</div>
+          </div>
+
+          <div class="crt-buttons" role="group" aria-label="Controles del monitor">
+            <div class="power-group">
+              <span class="crt-led is-on" id="crt-led" aria-hidden="true"></span>
+              <button type="button" class="crt-btn" id="btn-power">POWER</button>
+            </div>
+            <button type="button" class="crt-btn" id="btn-vol" aria-pressed="false">VOL: OFF</button>
+            <button type="button" class="crt-btn" id="btn-scan" aria-pressed="true">CRT: ON</button>
+            <button type="button" class="crt-btn" id="btn-reset">RESET</button>
+          </div>
+        </div>
+
+        <div class="touch-controls" aria-label="Controles táctiles">
+          <button type="button" class="touch-btn" id="touch-left" aria-label="Izquierda">&#9668;</button>
+          <button type="button" class="touch-btn touch-btn--fire" id="touch-fire">FIRE</button>
+          <button type="button" class="touch-btn" id="touch-right" aria-label="Derecha">&#9658;</button>
+        </div>
+      </section>
+
+      <div class="crt-feet" aria-hidden="true">
+        <div class="crt-foot"></div>
+        <div class="crt-foot"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

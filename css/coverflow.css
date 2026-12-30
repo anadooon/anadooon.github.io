@@ -1,0 +1,371 @@
+/* Cover Flow 3D Stage */
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 460px;
+  padding: 40px 48px 72px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.coverflow-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 32vw, 380px);
+  perspective: 1300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coverflow-track {
+  position: relative;
+  width: clamp(240px, 26vw, 340px);
+  height: clamp(240px, 26vw, 340px);
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+}
+
+/* Stage Arrows */
+.stage-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.stage-arrow:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stage-arrow:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stage-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stage-arrow--prev {
+  left: 20px;
+}
+
+.stage-arrow--next {
+  right: 20px;
+}
+
+/* Jewel Case 3D */
+.jewel-case {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  cursor: pointer;
+  outline: none;
+}
+
+.jewel-case:focus-visible .jewel-front {
+  border-color: var(--accent);
+}
+
+.jewel-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jewel-case.is-active:hover:not(.is-opening) .jewel-body {
+  transform: translateY(-8px);
+}
+
+.jewel-case.is-active:hover .jewel-sheen {
+  opacity: 1;
+}
+
+.jewel-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background-color: #141413;
+  opacity: 1;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transform: translateZ(8px);
+  backface-visibility: hidden;
+}
+
+.jewel-back {
+  position: absolute;
+  inset: 0;
+  background-color: #181816;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  transform: translateZ(-8px) rotateY(180deg);
+  backface-visibility: hidden;
+}
+
+.jewel-side-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.1),
+    rgba(35, 35, 32, 0.9)
+  );
+  border: 1px solid var(--border-strong);
+  transform-origin: left center;
+  transform: translateZ(8px) rotateY(90deg);
+}
+
+.jewel-side-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 100%;
+  background-color: #1b1b19;
+  border: 1px solid var(--border-strong);
+  transform-origin: right center;
+  transform: translateZ(8px) rotateY(-90deg);
+}
+
+.jewel-side-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  background-color: #262623;
+  border: 1px solid var(--border-strong);
+  transform-origin: top center;
+  transform: translateZ(8px) rotateX(-90deg);
+}
+
+.jewel-side-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  background-color: #161614;
+  border: 1px solid var(--border-strong);
+  transform-origin: bottom center;
+  transform: translateZ(8px) rotateX(90deg);
+}
+
+/* Left translucent hinge / spine on front */
+.jewel-spine {
+  width: 18px;
+  height: 100%;
+  flex-shrink: 0;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.02) 60%,
+    rgba(0, 0, 0, 0.35)
+  );
+  border-right: 1px solid var(--border-strong);
+}
+
+/* 1:1 Cover Art */
+.jewel-cover {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 1 / 1;
+  height: 100%;
+  background-color: #141413;
+  overflow: hidden;
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+  display: block;
+}
+
+/* Very subtle diagonal acrylic sheen */
+.jewel-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  transition: opacity 0.3s ease;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 32%,
+    transparent 50%
+  );
+}
+
+/* CD-R marker-written fallback */
+.jewel-cdr-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  background-color: #1e1e1b;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.jewel-cdr-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jewel-cdr-hub {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg);
+}
+
+.jewel-cdr-label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  border-bottom: 1px dashed var(--border-strong);
+  padding-bottom: 2px;
+}
+
+.jewel-cdr-sub {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+/* Disc hidden at rest, peeking out only on open */
+.jewel-disc {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  width: 90%;
+  height: 90%;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, var(--bg) 0 18px, var(--border-strong) 18px 22px, #2b2b27 22px 100%);
+  border: 1px solid var(--border-strong);
+  transform: translateZ(-10px) translateX(0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.jewel-case.is-opening .jewel-disc {
+  opacity: 1;
+  visibility: visible;
+  transform: translateZ(2px) translateX(72px) rotate(35deg);
+}
+
+.jewel-case.is-opening .jewel-body {
+  transform: rotateY(-22deg);
+}
+
+/* Inverted blurred reflection on #141413 */
+.jewel-reflection {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  height: 76px;
+  transform: scaleY(-1);
+  opacity: 0.2;
+  filter: blur(2px);
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: var(--radius);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 85%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 85%);
+}
+
+.jewel-reflection-inner {
+  width: 100%;
+  height: 100%;
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+/* Micro glitch animation for empty discs */
+@keyframes jewel-glitch {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3px, 1px); }
+  40% { transform: translate(3px, -1px); }
+  60% { transform: translate(-2px, 0); }
+  80% { transform: translate(2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+.jewel-case.is-glitching .jewel-body {
+  animation: jewel-glitch 0.24s steps(2, end);
+}
+
+.jewel-case.is-glitching .jewel-front {
+  border-color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .stage {
+    min-height: 320px;
+    padding: 24px 16px 48px;
+  }
+
+  .coverflow-viewport {
+    height: 240px;
+  }
+
+  .coverflow-track {
+    width: 196px;
+    height: 196px;
+  }
+
+  .stage-arrow--prev {
+    left: 8px;
+  }
+
+  .stage-arrow--next {
+    right: 8px;
+  }
+}

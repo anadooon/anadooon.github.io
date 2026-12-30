@@ -1,0 +1,48 @@
+[
+  {
+    "id": "empty-01",
+    "status": "empty",
+    "title": "CD-R // 01",
+    "year": "2026",
+    "tags": ["WIP"],
+    "description": {
+      "es": "Disco sin grabar — próximamente.",
+      "en": "Unrecorded disc — coming soon."
+    }
+  },
+  {
+    "id": "pokecheck",
+    "status": "ready",
+    "title": "PokéCheck",
+    "year": "2025",
+    "path": "./pokecheck/",
+    "cover": "../assets/covers/pokecheck.png",
+    "tags": ["Web App", "Pokémon", "Tools"],
+    "description": {
+      "es": "Herramienta web para consultar y verificar información de Pokémon de forma rápida.",
+      "en": "Web tool to look up and verify Pokémon data quickly."
+    }
+  },
+  {
+    "id": "empty-02",
+    "status": "empty",
+    "title": "CD-R // 02",
+    "year": "2026",
+    "tags": ["WIP"],
+    "description": {
+      "es": "Disco sin grabar — próximamente.",
+      "en": "Unrecorded disc — coming soon."
+    }
+  },
+  {
+    "id": "empty-03",
+    "status": "empty",
+    "title": "CD-R // 03",
+    "year": "2026",
+    "tags": ["WIP"],
+    "description": {
+      "es": "Disco sin grabar — próximamente.",
+      "en": "Unrecorded disc — coming soon."
+    }
+  }
+]

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>anadooon // LAB</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/coverflow.css">
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="../" class="brand-link">anadooon // LAB</a>
+        <nav class="topbar-nav" aria-label="Navegación principal">
+          <a href="../" class="nav-link" data-i18n="nav_about">Sobre mí</a>
+          <a href="./" class="nav-link" aria-current="page" data-i18n="nav_projects">Proyectos</a>
+          <a href="../minijuego/" class="nav-link" data-i18n="nav_minigame">Minijuego</a>
+        </nav>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="sfx-btn" id="btn-sfx" aria-pressed="false">SFX: OFF</button>
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="true">ES</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" aria-label="Escenario Cover Flow">
+      <button type="button" class="stage-arrow stage-arrow--prev" id="stage-prev" aria-label="Anterior">&#9668;</button>
+      <div class="coverflow-viewport" id="coverflow-viewport">
+        <div class="coverflow-track" id="coverflow-track"></div>
+      </div>
+      <button type="button" class="stage-arrow stage-arrow--next" id="stage-next" aria-label="Siguiente">&#9658;</button>
+    </main>
+
+    <section class="inspector" id="inspector" aria-label="Inspector de proyecto">
+      <div class="inspector-meta">
+        <span class="inspector-counter" id="inspector-counter">00 / 00</span>
+        <span class="inspector-year" id="inspector-year">—</span>
+        <ul class="inspector-tags" id="inspector-tags" aria-label="Etiquetas"></ul>
+      </div>
+
+      <div class="inspector-body">
+        <div class="inspector-info">
+          <h2 class="inspector-title" id="inspector-title">—</h2>
+          <p class="inspector-desc" id="inspector-desc" data-i18n="loading">Cargando proyectos...</p>
+        </div>
+
+        <div class="inspector-actions">
+          <div class="inspector-nav">
+            <button type="button" class="btn-secondary" id="btn-prev" data-i18n="prev" disabled>Anterior</button>
+            <button type="button" class="btn-secondary" id="btn-next" data-i18n="next" disabled>Siguiente</button>
+          </div>
+          <a href="#" class="btn-primary" id="btn-open" data-i18n="open_project" aria-disabled="true">Abrir proyecto</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-label">anadooon // LAB</span>
+      <span class="footer-note" data-i18n="footer_note">Archivo estático</span>
+    </footer>
+  </div>
+
+  <script type="module" src="../js/app.js"></script>
+</body>
+</html>

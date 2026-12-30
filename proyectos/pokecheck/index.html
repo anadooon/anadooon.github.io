@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PokéCheck — Calculadora Defensiva de Equipos Pokémon</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="pokedex-shell">
+    <header class="pokedex-header">
+      <div class="pokedex-lights" aria-hidden="true">
+        <span class="lens-blue"></span>
+        <span class="led led-red"></span>
+        <span class="led led-yellow"></span>
+        <span class="led led-green"></span>
+      </div>
+      <div class="pokedex-title-group">
+        <h1 class="pokedex-title">POKÉCHECK</h1>
+        <p class="pokedex-subtitle">ANALIZADOR DEFENSIVO DE EQUIPO</p>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Controles de búsqueda y equipo">
+      <form id="search-form" class="search-form" autocomplete="off">
+        <label for="pokemon-input" class="visually-hidden">Nombre en inglés o número de Pokédex</label>
+        <div class="autocomplete-wrap">
+          <input
+            id="pokemon-input"
+            class="pokedex-input"
+            type="text"
+            placeholder="Ej: gengar, 094, mimikyu, 25..."
+            aria-describedby="search-feedback"
+            aria-autocomplete="list"
+            aria-controls="autocomplete-list"
+            aria-expanded="false"
+          >
+          <ul id="autocomplete-list" class="autocomplete-list hidden" role="listbox" aria-label="Sugerencias de Pokémon"></ul>
+        </div>
+        <button id="add-btn" class="btn btn-primary" type="submit">
+          <span class="btn-label">Añadir</span>
+          <span id="add-spinner" class="pokeball-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div class="action-buttons">
+        <button id="random-btn" class="btn btn-secondary" type="button" title="Añadir Pokémon aleatorio">
+          Aleatorio
+        </button>
+        <button id="copy-link-btn" class="btn btn-secondary" type="button" title="Copiar enlace del equipo">
+          Copiar enlace
+        </button>
+        <button id="clear-btn" class="btn btn-danger" type="button" title="Vaciar equipo">
+          Limpiar equipo
+        </button>
+      </div>
+
+      <p id="search-feedback" class="feedback-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <main class="pokedex-screens">
+      <section class="lcd-screen team-screen" aria-labelledby="team-heading">
+        <div class="screen-header">
+          <h2 id="team-heading" class="screen-title">EQUIPO ACTUAL</h2>
+          <span id="team-count" class="screen-counter">0 / 6</span>
+        </div>
+        <div id="team-grid" class="team-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="lcd-screen analysis-screen" aria-labelledby="analysis-heading">
+        <div class="screen-header">
+          <h2 id="analysis-heading" class="screen-title">ANÁLISIS DE TIPOS</h2>
+          <div class="legend" aria-label="Leyenda de análisis">
+            <span class="legend-item legend-weak">DÉB</span>
+            <span class="legend-item legend-resist">RES</span>
+            <span class="legend-item legend-immune">INM</span>
+            <span class="legend-item legend-critical">CRÍTICO</span>
+          </div>
+        </div>
+        <div id="type-grid" class="type-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="pokedex-footer">
+      <p>
+        Proyecto educativo y sin ánimo de lucro. Pokémon y los nombres de sus personajes son marcas registradas de Nintendo, Game Freak y The Pokémon Company.
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
