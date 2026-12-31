@@ -1,5 +1,15 @@
+const STORAGE_SFX_KEY = "anadooon_sfx";
+
 let audioCtx = null;
-let enabled = false;
+let enabled = readSavedState();
+
+function readSavedState() {
+  try {
+    return localStorage.getItem(STORAGE_SFX_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
 
 function ensureContext() {
   if (!enabled) return null;
@@ -8,7 +18,7 @@ function ensureContext() {
     if (!Ctx) return null;
     audioCtx = new Ctx();
   }
-  if (audioCtx.state === 'suspended') {
+  if (audioCtx.state === "suspended") {
     audioCtx.resume();
   }
   return audioCtx;
@@ -20,12 +30,21 @@ export function isEnabled() {
 
 export function setEnabled(value) {
   enabled = Boolean(value);
-  if (enabled) {
-    ensureContext();
+  try {
+    localStorage.setItem(STORAGE_SFX_KEY, enabled ? "on" : "off");
+  } catch {
+    // Almacenamiento bloqueado
   }
+  if (enabled) ensureContext();
 }
 
-export function playTick() {
+export function playTone(
+  freq,
+  duration,
+  type = "square",
+  endFreq = null,
+  volume = 0.06,
+) {
   const ctx = ensureContext();
   if (!ctx) return;
 
@@ -33,18 +52,23 @@ export function playTick() {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(1100, now);
-  osc.frequency.exponentialRampToValueAtTime(320, now + 0.025);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  if (endFreq)
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
 
-  gain.gain.setValueAtTime(0.08, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
   osc.connect(gain);
   gain.connect(ctx.destination);
 
   osc.start(now);
-  osc.stop(now + 0.03);
+  osc.stop(now + duration + 0.01);
+}
+
+export function playTick() {
+  playTone(1100, 0.028, "triangle", 320, 0.08);
 }
 
 export function playOpen() {
@@ -55,7 +79,7 @@ export function playOpen() {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
-  osc.type = 'sine';
+  osc.type = "sine";
   osc.frequency.setValueAtTime(260, now);
   osc.frequency.exponentialRampToValueAtTime(680, now + 0.11);
 
@@ -78,7 +102,7 @@ export function playGlitch() {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
-  osc.type = 'sawtooth';
+  osc.type = "sawtooth";
   osc.frequency.setValueAtTime(180, now);
   osc.frequency.setValueAtTime(95, now + 0.035);
   osc.frequency.setValueAtTime(140, now + 0.07);
@@ -91,4 +115,8 @@ export function playGlitch() {
 
   osc.start(now);
   osc.stop(now + 0.11);
+}
+
+export function playPowerOff() {
+  playTone(620, 0.28, "sine", 75, 0.08);
 }

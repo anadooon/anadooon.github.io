@@ -1,113 +1,156 @@
-const STORAGE_LANG_KEY = 'lab_lang';
-const STORAGE_HI_KEY = 'lab_bitinvaders_hi';
+import {
+  isEnabled as isSfxEnabled,
+  setEnabled as setSfxEnabled,
+  playTone,
+  playTick,
+  playPowerOff,
+} from "../js/sfx.js";
+
+const STORAGE_LANG_KEY = "anadooon_lang";
+const STORAGE_HI_KEY = "anadooon_bitinvaders_hi";
+const STORAGE_CRT_KEY = "anadooon_crt_mode";
+
+const CRT_MODES = ["on", "low", "off"];
 
 const I18N = {
   es: {
-    start: 'START',
-    restart: 'REINTENTAR',
-    prompt_start: 'Pulsa ESPACIO o START',
-    game_over: 'GAME OVER',
-    score: 'SCORE',
-    lives: 'VIDAS',
-    hi: 'HI',
-    vol_on: 'VOL: ON',
-    vol_off: 'VOL: OFF',
-    crt_on: 'CRT: ON',
-    crt_low: 'CRT: LOW'
+    portfolio: "Portfolio",
+    exit_portfolio: "Salir al portfolio",
+    start: "Comenzar",
+    score: "PUNTOS",
+    lives: "VIDAS",
+    hi: "HI",
+    hud_menu: "ESC · Menú",
+    pause_title: "Pausa",
+    resume: "Reanudar",
+    restart: "Reiniciar",
+    retry: "Reintentar",
+    title_screen: "Pantalla de título",
+    game_over: "Fin de partida",
+    sfx_on: "Sonido: SÍ",
+    sfx_off: "Sonido: NO",
+    crt_on: "CRT: SÍ",
+    crt_low: "CRT: BAJO",
+    crt_off: "CRT: NO",
+    fire: "DISPARO",
+    key_space: "ESPACIO",
+    ctrl_move: "Mover",
+    ctrl_fire: "Disparar",
+    ctrl_menu: "Menú",
   },
   en: {
-    start: 'START',
-    restart: 'RETRY',
-    prompt_start: 'Press SPACE or START',
-    game_over: 'GAME OVER',
-    score: 'SCORE',
-    lives: 'LIVES',
-    hi: 'HI',
-    vol_on: 'VOL: ON',
-    vol_off: 'VOL: OFF',
-    crt_on: 'CRT: ON',
-    crt_low: 'CRT: LOW'
-  }
+    portfolio: "Portfolio",
+    exit_portfolio: "Exit to portfolio",
+    start: "Start",
+    score: "SCORE",
+    lives: "LIVES",
+    hi: "HI",
+    hud_menu: "ESC · Menu",
+    pause_title: "Paused",
+    resume: "Resume",
+    restart: "Restart",
+    retry: "Retry",
+    title_screen: "Title screen",
+    game_over: "Game Over",
+    sfx_on: "Sound: ON",
+    sfx_off: "Sound: OFF",
+    crt_on: "CRT: ON",
+    crt_low: "CRT: LOW",
+    crt_off: "CRT: OFF",
+    fire: "FIRE",
+    key_space: "SPACE",
+    ctrl_move: "Move",
+    ctrl_fire: "Shoot",
+    ctrl_menu: "Menu",
+  },
 };
 
-const lang = localStorage.getItem(STORAGE_LANG_KEY) === 'en' ? 'en' : 'es';
+function readStorage(key, fallback) {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveStorage(key, value) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Almacenamiento bloqueado
+  }
+}
+
+const lang = readStorage(STORAGE_LANG_KEY, "es") === "en" ? "en" : "es";
 const dict = I18N[lang];
 document.documentElement.lang = lang;
 
-const canvas = document.getElementById('game-canvas');
-const ctx = canvas.getContext('2d');
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
 
 const els = {
-  screenWrap: document.getElementById('crt-screen-wrap'),
-  scanlines: document.getElementById('crt-scanlines'),
-  led: document.getElementById('crt-led'),
-  hudScore: document.getElementById('hud-score'),
-  hudLives: document.getElementById('hud-lives'),
-  hudHi: document.getElementById('hud-hi'),
-  overlay: document.getElementById('crt-overlay'),
-  overlayTitle: document.getElementById('overlay-title'),
-  overlaySub: document.getElementById('overlay-sub'),
-  btnStart: document.getElementById('btn-start'),
-  btnPower: document.getElementById('btn-power'),
-  btnVol: document.getElementById('btn-vol'),
-  btnScan: document.getElementById('btn-scan'),
-  btnReset: document.getElementById('btn-reset'),
-  touchLeft: document.getElementById('touch-left'),
-  touchRight: document.getElementById('touch-right'),
-  touchFire: document.getElementById('touch-fire')
+  crtScreen: document.getElementById("crt-screen"),
+  scanlines: document.getElementById("crt-scanlines"),
+  bannerScreen: document.getElementById("banner-screen"),
+  btnBackPortfolio: document.getElementById("btn-back-portfolio"),
+  btnBannerStart: document.getElementById("btn-banner-start"),
+  txtKeySpace: document.getElementById("txt-key-space"),
+  txtCtrlMove: document.getElementById("txt-ctrl-move"),
+  txtCtrlFire: document.getElementById("txt-ctrl-fire"),
+  txtCtrlMenu: document.getElementById("txt-ctrl-menu"),
+  txtBannerHi: document.getElementById("txt-banner-hi"),
+  hudBar: document.getElementById("hud-bar"),
+  hudScore: document.getElementById("hud-score"),
+  hudLives: document.getElementById("hud-lives"),
+  hudHi: document.getElementById("hud-hi"),
+  btnHudMenu: document.getElementById("btn-hud-menu"),
+  pauseOverlay: document.getElementById("pause-overlay"),
+  pauseTitle: document.getElementById("pause-title"),
+  btnResume: document.getElementById("btn-resume"),
+  btnRestart: document.getElementById("btn-restart"),
+  btnToggleSfx: document.getElementById("btn-toggle-sfx"),
+  btnToggleCrt: document.getElementById("btn-toggle-crt"),
+  btnToTitle: document.getElementById("btn-to-title"),
+  btnPausePortfolio: document.getElementById("btn-pause-portfolio"),
+  gameoverOverlay: document.getElementById("gameover-overlay"),
+  goTitle: document.getElementById("go-title"),
+  goStats: document.getElementById("go-stats"),
+  btnGoTitle: document.getElementById("btn-go-title"),
+  btnGoPortfolio: document.getElementById("btn-go-portfolio"),
+  btnGoRetry: document.getElementById("btn-go-retry"),
+  touchControls: document.getElementById("touch-controls"),
+  touchLeft: document.getElementById("touch-left"),
+  touchRight: document.getElementById("touch-right"),
+  touchFire: document.getElementById("touch-fire"),
 };
 
-// 8-bit Web Audio
-let audioCtx = null;
-let sfxEnabled = false;
-
-function playTone(freq, duration, type = 'square', endFreq = null) {
-  if (!sfxEnabled) return;
-  if (!audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    audioCtx = new Ctx();
-  }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, now);
-  if (endFreq) {
-    osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-  }
-  gain.gain.setValueAtTime(0.06, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + duration + 0.01);
-}
-
-// Sprites
 const BUG_SPRITE = [
   [0, 1, 1, 0, 0, 1, 1, 0],
   [1, 1, 1, 1, 1, 1, 1, 1],
   [1, 0, 1, 1, 1, 1, 0, 1],
   [1, 1, 1, 1, 1, 1, 1, 1],
   [0, 1, 0, 1, 1, 0, 1, 0],
-  [1, 0, 0, 0, 0, 0, 0, 1]
+  [1, 0, 0, 0, 0, 0, 0, 1],
 ];
 
-// 13x6 player ship (3px per pixel = 39x18)
+const BUG_SPRITE_ALT = [
+  [0, 1, 1, 0, 0, 1, 1, 0],
+  [1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 0, 1, 1, 1, 1, 0, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 0, 1, 0, 0, 1, 0, 1],
+  [0, 1, 0, 0, 0, 0, 1, 0],
+];
+
 const SHIP_SPRITE = [
   [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0],
   [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 ];
 
-// 11x7 bunker template (4px per block = 44x28)
 const BUNKER_TEMPLATE = [
   [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -115,17 +158,44 @@ const BUNKER_TEMPLATE = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1],
   [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
-  [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1]
+  [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
 ];
 
+/* Estrellas fijas para profundidad retro en negro/morado */
+const STARS = [
+  [42, 34, 2],
+  [116, 78, 1],
+  [190, 26, 2],
+  [268, 92, 1],
+  [352, 48, 2],
+  [448, 22, 1],
+  [526, 86, 2],
+  [596, 40, 1],
+  [78, 148, 1],
+  [164, 182, 2],
+  [292, 134, 1],
+  [412, 168, 2],
+  [510, 142, 1],
+  [608, 198, 2],
+  [96, 240, 1],
+  [222, 268, 2],
+  [380, 232, 1],
+  [560, 256, 2],
+  [148, 312, 1],
+  [472, 304, 1],
+];
+
+const savedCrt = readStorage(STORAGE_CRT_KEY, "on");
+
 const state = {
-  running: false,
-  gameOver: false,
+  mode: "banner", // 'banner' | 'playing' | 'paused' | 'gameover' | 'off'
+  isPoweringOff: false,
+  crtMode: CRT_MODES.includes(savedCrt) ? savedCrt : "on",
   score: 0,
   lives: 3,
-  hi: Number(localStorage.getItem(STORAGE_HI_KEY)) || 0,
+  hi: Number(readStorage(STORAGE_HI_KEY, "0")) || 0,
   keys: { left: false, right: false },
-  player: { x: 227, y: 324, w: 26, h: 12, speed: 3.4, invulnUntil: 0 },
+  player: { x: 306, y: 322, w: 26, h: 12, speed: 4.2, invulnUntil: 0 },
   playerBullet: null,
   enemyBullets: [],
   enemies: [],
@@ -133,16 +203,82 @@ const state = {
   enemyDir: 1,
   lastStepTime: 0,
   lastEnemyShotTime: 0,
-  crtStrong: true
 };
+
+function applyCrtMode() {
+  els.scanlines.classList.toggle("is-low", state.crtMode === "low");
+  els.scanlines.classList.toggle("is-off", state.crtMode === "off");
+  const label =
+    state.crtMode === "on"
+      ? dict.crt_on
+      : state.crtMode === "low"
+        ? dict.crt_low
+        : dict.crt_off;
+  els.btnToggleCrt.textContent = label;
+}
+
+function applySfxText() {
+  els.btnToggleSfx.textContent = isSfxEnabled() ? dict.sfx_on : dict.sfx_off;
+}
+
+function updateHud() {
+  const hiText = `${dict.hi} ${String(state.hi).padStart(4, "0")}`;
+  els.hudScore.textContent = `${dict.score} ${String(state.score).padStart(4, "0")}`;
+  els.hudLives.textContent = `${dict.lives} ${state.lives}`;
+  els.hudHi.textContent = hiText;
+  els.txtBannerHi.textContent = hiText;
+}
+
+function setMode(nextMode) {
+  state.mode = nextMode;
+  state.keys.left = false;
+  state.keys.right = false;
+
+  els.bannerScreen.classList.toggle("is-hidden", nextMode !== "banner");
+  els.hudBar.classList.toggle("is-hidden", nextMode === "banner");
+  els.pauseOverlay.classList.toggle("is-hidden", nextMode !== "paused");
+  els.gameoverOverlay.classList.toggle("is-hidden", nextMode !== "gameover");
+  els.touchControls.classList.toggle("is-hidden", nextMode !== "playing");
+
+  if (nextMode === "paused") {
+    applySfxText();
+    applyCrtMode();
+    els.btnResume.focus();
+  } else if (nextMode === "gameover") {
+    els.goStats.textContent = `${dict.score} ${String(state.score).padStart(4, "0")} · ${dict.hi} ${String(state.hi).padStart(4, "0")}`;
+    els.btnGoRetry.focus();
+  } else if (nextMode === "banner") {
+    updateHud();
+  }
+}
+
+/* Animación de apagado CRT al salir al portfolio */
+function exitToPortfolio(e) {
+  if (e) e.preventDefault();
+  if (state.isPoweringOff) return;
+  state.isPoweringOff = true;
+  state.mode = "off";
+  playPowerOff();
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) {
+    window.location.href = "../";
+    return;
+  }
+
+  els.crtScreen.classList.add("is-powering-off");
+  setTimeout(() => {
+    window.location.href = "../";
+  }, 520);
+}
 
 function createBunkers() {
   state.bunkers = [];
-  const blockSize = 4;
+  const blockSize = 5;
   const count = 4;
   const bunkerW = BUNKER_TEMPLATE[0].length * blockSize;
   const spacing = (canvas.width - count * bunkerW) / (count + 1);
-  const baseY = 264;
+  const baseY = 258;
 
   for (let i = 0; i < count; i++) {
     const startX = Math.round(spacing + i * (bunkerW + spacing));
@@ -154,7 +290,7 @@ function createBunkers() {
             y: baseY + r * blockSize,
             w: blockSize,
             h: blockSize,
-            alive: true
+            alive: true,
           });
         }
       }
@@ -165,33 +301,29 @@ function createBunkers() {
 function createWave() {
   state.enemies = [];
   const rows = 4;
-  const cols = 8;
+  const cols = 10;
+  const startX = 94;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       state.enemies.push({
-        x: 56 + c * 46,
-        y: 30 + r * 28,
+        x: startX + c * 46,
+        y: 44 + r * 28,
         w: 24,
         h: 18,
         alive: true,
-        accent: r === 0
+        accent: r === 0,
       });
     }
   }
   state.enemyDir = 1;
-  state.lastStepTime = performance.now();
-  state.lastEnemyShotTime = performance.now();
-}
-
-function updateHud() {
-  els.hudScore.textContent = `${dict.score} ${String(state.score).padStart(4, '0')}`;
-  els.hudLives.textContent = `${dict.lives} ${state.lives}`;
-  els.hudHi.textContent = `${dict.hi} ${String(state.hi).padStart(4, '0')}`;
+  const now = performance.now();
+  state.lastStepTime = now;
+  state.lastEnemyShotTime = now;
 }
 
 function startGame() {
-  state.running = true;
-  state.gameOver = false;
+  if (state.isPoweringOff) return;
+  playTick();
   state.score = 0;
   state.lives = 3;
   state.playerBullet = null;
@@ -201,56 +333,60 @@ function startGame() {
   createBunkers();
   createWave();
   updateHud();
-  els.overlay.classList.add('is-hidden');
+  setMode("playing");
+}
+
+function togglePause() {
+  if (state.mode === "playing") {
+    playTick();
+    setMode("paused");
+  } else if (state.mode === "paused") {
+    playTick();
+    const now = performance.now();
+    state.lastStepTime = now;
+    state.lastEnemyShotTime = now;
+    setMode("playing");
+  }
 }
 
 function triggerGameOver() {
-  state.running = false;
-  state.gameOver = true;
   if (state.score > state.hi) {
     state.hi = state.score;
-    localStorage.setItem(STORAGE_HI_KEY, String(state.hi));
+    saveStorage(STORAGE_HI_KEY, state.hi);
   }
   updateHud();
-  playTone(180, 0.28, 'sawtooth', 60);
-  els.overlayTitle.textContent = dict.game_over;
-  els.overlaySub.textContent = `${dict.score}: ${state.score}`;
-  els.btnStart.textContent = dict.restart;
-  els.overlay.classList.remove('is-hidden');
+  playTone(180, 0.28, "sawtooth", 60);
+  setMode("gameover");
 }
 
 function shoot() {
-  if (!state.running || state.playerBullet) return;
+  if (state.mode !== "playing" || state.playerBullet) return;
   state.playerBullet = {
     x: state.player.x + Math.floor(state.player.w / 2) - 2,
     y: state.player.y - 8,
     w: 4,
     h: 10,
-    speed: 4.8
+    speed: 5.4,
   };
-  playTone(720, 0.06, 'square', 320);
+  playTone(720, 0.06, "square", 320);
 }
 
 function getStepInterval() {
   const aliveCount = state.enemies.filter((e) => e.alive).length;
-  const total = state.enemies.length || 32;
-  const ratio = aliveCount / total;
-  return 130 + ratio * 520;
+  const total = state.enemies.length || 40;
+  return 120 + (aliveCount / total) * 520;
 }
 
 function spawnEnemyBullet(now) {
-  if (now - state.lastEnemyShotTime < 1100) return;
+  if (now - state.lastEnemyShotTime < 1050) return;
   state.lastEnemyShotTime = now;
 
-  // Pick bottom-most alive enemy per column
   const bottomByCol = new Map();
   for (const enemy of state.enemies) {
     if (!enemy.alive) continue;
     const colKey = Math.round(enemy.x / 40);
     const existing = bottomByCol.get(colKey);
-    if (!existing || enemy.y > existing.y) {
-      bottomByCol.set(colKey, enemy);
-    }
+    if (!existing || enemy.y > existing.y) bottomByCol.set(colKey, enemy);
   }
 
   const shooters = Array.from(bottomByCol.values());
@@ -262,28 +398,31 @@ function spawnEnemyBullet(now) {
     y: shooter.y + shooter.h + 2,
     w: 3,
     h: 9,
-    speed: 2.6
+    speed: 2.8,
   });
 }
 
 function rectsOverlap(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  return (
+    a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+  );
 }
 
 function update(now) {
-  if (!state.running) return;
+  if (state.mode !== "playing") return;
 
   if (state.keys.left) state.player.x -= state.player.speed;
   if (state.keys.right) state.player.x += state.player.speed;
-  state.player.x = Math.max(12, Math.min(canvas.width - state.player.w - 12, state.player.x));
+  state.player.x = Math.max(
+    20,
+    Math.min(canvas.width - state.player.w - 20, state.player.x),
+  );
 
-  // Player bullet
   if (state.playerBullet) {
     state.playerBullet.y -= state.playerBullet.speed;
     if (state.playerBullet.y < -12) {
       state.playerBullet = null;
     } else {
-      // Check bunker hit
       for (const block of state.bunkers) {
         if (block.alive && rectsOverlap(state.playerBullet, block)) {
           block.alive = false;
@@ -294,7 +433,6 @@ function update(now) {
     }
   }
 
-  // Player bullet vs enemies
   if (state.playerBullet) {
     for (const enemy of state.enemies) {
       if (!enemy.alive) continue;
@@ -304,25 +442,24 @@ function update(now) {
         state.score += enemy.accent ? 20 : 10;
         if (state.score > state.hi) {
           state.hi = state.score;
-          localStorage.setItem(STORAGE_HI_KEY, String(state.hi));
+          saveStorage(STORAGE_HI_KEY, state.hi);
         }
         updateHud();
-        playTone(440, 0.05, 'square', 160);
+        playTone(440, 0.05, "square", 160);
         break;
       }
     }
   }
 
-  // Discrete enemy steps
   if (now - state.lastStepTime >= getStepInterval()) {
     state.lastStepTime = now;
     let hitEdge = false;
-    const stepX = 10;
+    const stepX = 12;
 
     for (const enemy of state.enemies) {
       if (!enemy.alive) continue;
       const nextX = enemy.x + state.enemyDir * stepX;
-      if (nextX <= 12 || nextX + enemy.w >= canvas.width - 12) {
+      if (nextX <= 20 || nextX + enemy.w >= canvas.width - 20) {
         hitEdge = true;
         break;
       }
@@ -337,11 +474,8 @@ function update(now) {
           triggerGameOver();
           return;
         }
-        // Erode bunkers if enemies reach them
         for (const block of state.bunkers) {
-          if (block.alive && rectsOverlap(enemy, block)) {
-            block.alive = false;
-          }
+          if (block.alive && rectsOverlap(enemy, block)) block.alive = false;
         }
       }
     } else {
@@ -352,7 +486,6 @@ function update(now) {
     }
   }
 
-  // Enemy shooting
   spawnEnemyBullet(now);
 
   for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
@@ -364,7 +497,6 @@ function update(now) {
       continue;
     }
 
-    // Hit bunker
     let hitBunker = false;
     for (const block of state.bunkers) {
       if (block.alive && rectsOverlap(bullet, block)) {
@@ -378,12 +510,11 @@ function update(now) {
       continue;
     }
 
-    // Hit player
     if (now >= state.player.invulnUntil && rectsOverlap(bullet, state.player)) {
       state.enemyBullets.splice(i, 1);
       state.lives -= 1;
       updateHud();
-      playTone(140, 0.16, 'sawtooth', 70);
+      playTone(140, 0.16, "sawtooth", 70);
       if (state.lives <= 0) {
         triggerGameOver();
         return;
@@ -393,7 +524,6 @@ function update(now) {
     }
   }
 
-  // Next wave
   if (state.enemies.every((e) => !e.alive)) {
     state.enemyBullets = [];
     state.playerBullet = null;
@@ -401,58 +531,129 @@ function update(now) {
   }
 }
 
-function draw(now) {
-  ctx.fillStyle = '#141413';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+function drawSprite(sprite, x, y, px, color) {
+  ctx.fillStyle = color;
+  for (let r = 0; r < sprite.length; r++) {
+    for (let c = 0; c < sprite[r].length; c++) {
+      if (sprite[r][c]) {
+        ctx.fillRect(x + c * px, y + r * px, px, px);
+      }
+    }
+  }
+}
 
-  // Bunkers
-  ctx.fillStyle = '#b491d2';
-  for (const block of state.bunkers) {
-    if (block.alive) {
-      ctx.fillRect(block.x, block.y, block.w, block.h);
+function drawStars(now) {
+  const pulse = Math.floor(now / 700);
+  STARS.forEach(([sx, sy, sz], i) => {
+    ctx.fillStyle =
+      (i + pulse) % 4 === 0
+        ? "rgba(180, 145, 210, 0.45)"
+        : "rgba(242, 240, 236, 0.16)";
+    ctx.fillRect(sx, sy, sz, sz);
+  });
+}
+
+function drawAttractScene(now) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shift = reduced ? 0 : Math.round(Math.sin(now / 1200) * 28);
+  const frame = reduced
+    ? BUG_SPRITE
+    : Math.floor(now / 520) % 2 === 0
+      ? BUG_SPRITE
+      : BUG_SPRITE_ALT;
+
+  // Formación arcade limpia en la parte superior del CRT
+  const cols = 8;
+  const rows = 3;
+  const startX = 118 + shift;
+  const startY = 48;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const color =
+        r === 0 ? "#b491d2" : r === 1 ? "#f2f0ec" : "rgba(242, 240, 236, 0.62)";
+      drawSprite(frame, startX + c * 52, startY + r * 30, 3, color);
     }
   }
 
-  // Player ship (blink when invulnerable)
-  const isBlinking = now < state.player.invulnUntil && Math.floor(now / 100) % 2 === 0;
+  // Disparo decorativo vertical sutil
+  if (!reduced) {
+    const beamY = 148 - ((now * 0.08) % 90);
+    ctx.fillStyle = "rgba(180, 145, 210, 0.55)";
+    ctx.fillRect(318, beamY, 3, 12);
+  }
+}
+
+function draw(now) {
+  ctx.fillStyle = "#111110";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Resplandor morado muy contenido en el centro superior
+  const glow = ctx.createRadialGradient(320, 100, 10, 320, 110, 310);
+  glow.addColorStop(0, "rgba(180, 145, 210, 0.14)");
+  glow.addColorStop(1, "rgba(17, 17, 16, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawStars(now);
+
+  if (state.mode === "banner") {
+    drawAttractScene(now);
+    return;
+  }
+
+  // Escudos
+  ctx.fillStyle = "#b491d2";
+  for (const block of state.bunkers) {
+    if (block.alive) ctx.fillRect(block.x, block.y, block.w, block.h);
+  }
+
+  // Nave
+  const isBlinking =
+    now < state.player.invulnUntil && Math.floor(now / 100) % 2 === 0;
   if (!isBlinking) {
     const px = 2;
     for (let r = 0; r < SHIP_SPRITE.length; r++) {
       for (let c = 0; c < SHIP_SPRITE[r].length; c++) {
         const cell = SHIP_SPRITE[r][c];
         if (!cell) continue;
-        ctx.fillStyle = cell === 2 ? '#b491d2' : '#f2f0ec';
+        ctx.fillStyle = cell === 2 ? "#b491d2" : "#f2f0ec";
         ctx.fillRect(state.player.x + c * px, state.player.y + r * px, px, px);
       }
     }
   }
 
-  // Player bullet
+  // Disparo jugador
   if (state.playerBullet) {
-    ctx.fillStyle = '#b491d2';
-    ctx.fillRect(state.playerBullet.x, state.playerBullet.y, state.playerBullet.w, state.playerBullet.h);
+    ctx.fillStyle = "#b491d2";
+    ctx.fillRect(
+      state.playerBullet.x,
+      state.playerBullet.y,
+      state.playerBullet.w,
+      state.playerBullet.h,
+    );
   }
 
-  // Enemy bullets (zigzag style)
-  ctx.fillStyle = '#f2f0ec';
+  // Disparos enemigos
+  ctx.fillStyle = "#f2f0ec";
   for (const bullet of state.enemyBullets) {
     const offset = Math.floor(bullet.y / 6) % 2 === 0 ? -1 : 1;
     ctx.fillRect(bullet.x + offset, bullet.y, bullet.w, 5);
     ctx.fillRect(bullet.x - offset, bullet.y + 4, bullet.w, 5);
   }
 
-  // Enemies
+  // Enemigos
+  const enemyFrame =
+    Math.floor(now / 450) % 2 === 0 ? BUG_SPRITE : BUG_SPRITE_ALT;
   for (const enemy of state.enemies) {
     if (!enemy.alive) continue;
-    ctx.fillStyle = enemy.accent ? '#b491d2' : '#f2f0ec';
-    const px = 3;
-    for (let r = 0; r < BUG_SPRITE.length; r++) {
-      for (let c = 0; c < BUG_SPRITE[r].length; c++) {
-        if (BUG_SPRITE[r][c]) {
-          ctx.fillRect(enemy.x + c * px, enemy.y + r * px, px, px);
-        }
-      }
-    }
+    drawSprite(
+      enemyFrame,
+      enemy.x,
+      enemy.y,
+      3,
+      enemy.accent ? "#b491d2" : "#f2f0ec",
+    );
   }
 }
 
@@ -462,64 +663,141 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-// Controls
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = true;
-  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
-  if (e.key === ' ') {
+/* Eventos */
+document.addEventListener("keydown", (e) => {
+  if (state.isPoweringOff) return;
+
+  if (e.key === "Escape" || e.key === "p" || e.key === "P") {
+    if (state.mode === "playing" || state.mode === "paused") {
+      e.preventDefault();
+      togglePause();
+    }
+    return;
+  }
+
+  if (state.mode === "banner" && (e.key === " " || e.key === "Enter")) {
+    if (document.activeElement?.tagName !== "A") {
+      e.preventDefault();
+      startGame();
+    }
+    return;
+  }
+
+  if (state.mode === "gameover" && (e.key === " " || e.key === "Enter")) {
     e.preventDefault();
-    if (!state.running) startGame();
-    else shoot();
+    startGame();
+    return;
+  }
+
+  if (state.mode === "playing") {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A")
+      state.keys.left = true;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D")
+      state.keys.right = true;
+    if (e.key === " ") {
+      e.preventDefault();
+      shoot();
+    }
   }
 });
 
-document.addEventListener('keyup', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
-  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+document.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A")
+    state.keys.left = false;
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D")
+    state.keys.right = false;
 });
 
-els.btnStart.addEventListener('click', startGame);
-els.btnReset.addEventListener('click', startGame);
+els.btnBannerStart.addEventListener("click", startGame);
+els.btnHudMenu.addEventListener("click", togglePause);
+els.btnResume.addEventListener("click", togglePause);
+els.btnRestart.addEventListener("click", startGame);
+els.btnGoRetry.addEventListener("click", startGame);
 
-els.btnVol.addEventListener('click', () => {
-  sfxEnabled = !sfxEnabled;
-  els.btnVol.setAttribute('aria-pressed', String(sfxEnabled));
-  els.btnVol.textContent = sfxEnabled ? dict.vol_on : dict.vol_off;
+els.btnToTitle.addEventListener("click", () => {
+  playTick();
+  setMode("banner");
 });
 
-els.btnScan.addEventListener('click', () => {
-  state.crtStrong = !state.crtStrong;
-  els.btnScan.setAttribute('aria-pressed', String(state.crtStrong));
-  els.btnScan.textContent = state.crtStrong ? dict.crt_on : dict.crt_low;
-  els.scanlines.classList.toggle('is-subtle', !state.crtStrong);
+els.btnGoTitle.addEventListener("click", () => {
+  playTick();
+  setMode("banner");
 });
 
-els.btnPower.addEventListener('click', () => {
-  state.running = false;
-  els.led.classList.remove('is-on');
-  els.screenWrap.classList.add('is-powering-off');
-  setTimeout(() => {
-    window.location.href = '../';
-  }, 500);
+els.btnBackPortfolio.addEventListener("click", exitToPortfolio);
+els.btnPausePortfolio.addEventListener("click", exitToPortfolio);
+els.btnGoPortfolio.addEventListener("click", exitToPortfolio);
+
+els.btnToggleSfx.addEventListener("click", () => {
+  setSfxEnabled(!isSfxEnabled());
+  applySfxText();
+  if (isSfxEnabled()) playTick();
 });
 
-// Touch controls
+els.btnToggleCrt.addEventListener("click", () => {
+  const nextIdx = (CRT_MODES.indexOf(state.crtMode) + 1) % CRT_MODES.length;
+  state.crtMode = CRT_MODES[nextIdx];
+  saveStorage(STORAGE_CRT_KEY, state.crtMode);
+  applyCrtMode();
+  playTick();
+});
+
 const bindTouch = (el, key) => {
-  el.addEventListener('touchstart', (e) => { e.preventDefault(); state.keys[key] = true; }, { passive: false });
-  el.addEventListener('touchend', (e) => { e.preventDefault(); state.keys[key] = false; }, { passive: false });
+  el.addEventListener(
+    "touchstart",
+    (e) => {
+      e.preventDefault();
+      state.keys[key] = true;
+    },
+    { passive: false },
+  );
+  el.addEventListener(
+    "touchend",
+    (e) => {
+      e.preventDefault();
+      state.keys[key] = false;
+    },
+    { passive: false },
+  );
 };
-bindTouch(els.touchLeft, 'left');
-bindTouch(els.touchRight, 'right');
-els.touchFire.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  if (!state.running) startGame();
-  else shoot();
-}, { passive: false });
+bindTouch(els.touchLeft, "left");
+bindTouch(els.touchRight, "right");
+els.touchFire.addEventListener(
+  "touchstart",
+  (e) => {
+    e.preventDefault();
+    shoot();
+  },
+  { passive: false },
+);
 
-// Init
-els.overlaySub.textContent = dict.prompt_start;
-els.btnStart.textContent = dict.start;
-els.btnVol.textContent = dict.vol_off;
-els.btnScan.textContent = dict.crt_on;
+window.addEventListener("pageshow", () => {
+  state.isPoweringOff = false;
+  els.crtScreen.classList.remove("is-powering-off");
+  if (state.mode === "off") setMode("banner");
+});
+
+// Init textos según idioma
+els.btnBackPortfolio.textContent = dict.portfolio;
+els.btnGoPortfolio.textContent = dict.portfolio;
+els.btnPausePortfolio.textContent = dict.exit_portfolio;
+els.btnBannerStart.textContent = dict.start;
+els.btnHudMenu.textContent = dict.hud_menu;
+els.pauseTitle.textContent = dict.pause_title;
+els.btnResume.textContent = dict.resume;
+els.btnRestart.textContent = dict.restart;
+els.btnGoRetry.textContent = dict.retry;
+els.btnToTitle.textContent = dict.title_screen;
+els.btnGoTitle.textContent = dict.title_screen;
+els.goTitle.textContent = dict.game_over;
+els.touchFire.textContent = dict.fire;
+els.txtKeySpace.textContent = dict.key_space;
+els.txtCtrlMove.textContent = dict.ctrl_move;
+els.txtCtrlFire.textContent = dict.ctrl_fire;
+els.txtCtrlMenu.textContent = dict.ctrl_menu;
+
+applySfxText();
+applyCrtMode();
 updateHud();
+setMode("banner");
 requestAnimationFrame(loop);
