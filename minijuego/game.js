@@ -4,6 +4,9 @@ import {
   playTone,
   playTick,
   playPowerOff,
+  playDeath,
+  startMusic,
+  stopMusic,
 } from "../js/sfx.js";
 
 const STORAGE_LANG_KEY = "anadooon_lang";
@@ -84,6 +87,10 @@ function saveStorage(key, value) {
 const lang = readStorage(STORAGE_LANG_KEY, "es") === "en" ? "en" : "es";
 const dict = I18N[lang];
 document.documentElement.lang = lang;
+
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+);
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -201,6 +208,8 @@ const state = {
   enemies: [],
   bunkers: [],
   enemyDir: 1,
+  lastFrameTime: performance.now(),
+  pausedAt: 0,
   lastStepTime: 0,
   lastEnemyShotTime: 0,
 };
@@ -241,13 +250,16 @@ function setMode(nextMode) {
   els.touchControls.classList.toggle("is-hidden", nextMode !== "playing");
 
   if (nextMode === "paused") {
+    stopMusic();
     applySfxText();
     applyCrtMode();
     els.btnResume.focus();
   } else if (nextMode === "gameover") {
+    stopMusic();
     els.goStats.textContent = `${dict.score} ${String(state.score).padStart(4, "0")} · ${dict.hi} ${String(state.hi).padStart(4, "0")}`;
     els.btnGoRetry.focus();
   } else if (nextMode === "banner") {
+    stopMusic();
     updateHud();
   }
 }
@@ -258,10 +270,10 @@ function exitToPortfolio(e) {
   if (state.isPoweringOff) return;
   state.isPoweringOff = true;
   state.mode = "off";
+  stopMusic();
   playPowerOff();
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) {
+  if (prefersReducedMotion.matches) {
     window.location.href = "../";
     return;
   }
@@ -330,22 +342,31 @@ function startGame() {
   state.enemyBullets = [];
   state.player.x = Math.round((canvas.width - state.player.w) / 2);
   state.player.invulnUntil = 0;
+  state.lastFrameTime = performance.now();
   createBunkers();
   createWave();
   updateHud();
   setMode("playing");
+  startMusic();
 }
 
 function togglePause() {
   if (state.mode === "playing") {
     playTick();
+    state.pausedAt = performance.now();
     setMode("paused");
   } else if (state.mode === "paused") {
     playTick();
     const now = performance.now();
+    const pauseDuration = state.pausedAt ? now - state.pausedAt : 0;
     state.lastStepTime = now;
     state.lastEnemyShotTime = now;
+    state.lastFrameTime = now;
+    if (state.player.invulnUntil > 0) {
+      state.player.invulnUntil += pauseDuration;
+    }
     setMode("playing");
+    startMusic();
   }
 }
 
@@ -355,7 +376,8 @@ function triggerGameOver() {
     saveStorage(STORAGE_HI_KEY, state.hi);
   }
   updateHud();
-  playTone(180, 0.28, "sawtooth", 60);
+  stopMusic();
+  playDeath();
   setMode("gameover");
 }
 
@@ -409,17 +431,20 @@ function rectsOverlap(a, b) {
 }
 
 function update(now) {
+  const dt = Math.min((now - state.lastFrameTime) / 16.6667, 3);
+  state.lastFrameTime = now;
+
   if (state.mode !== "playing") return;
 
-  if (state.keys.left) state.player.x -= state.player.speed;
-  if (state.keys.right) state.player.x += state.player.speed;
+  if (state.keys.left) state.player.x -= state.player.speed * dt;
+  if (state.keys.right) state.player.x += state.player.speed * dt;
   state.player.x = Math.max(
     20,
     Math.min(canvas.width - state.player.w - 20, state.player.x),
   );
 
   if (state.playerBullet) {
-    state.playerBullet.y -= state.playerBullet.speed;
+    state.playerBullet.y -= state.playerBullet.speed * dt;
     if (state.playerBullet.y < -12) {
       state.playerBullet = null;
     } else {
@@ -490,7 +515,7 @@ function update(now) {
 
   for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
     const bullet = state.enemyBullets[i];
-    bullet.y += bullet.speed;
+    bullet.y += bullet.speed * dt;
 
     if (bullet.y > canvas.height) {
       state.enemyBullets.splice(i, 1);
@@ -514,11 +539,11 @@ function update(now) {
       state.enemyBullets.splice(i, 1);
       state.lives -= 1;
       updateHud();
-      playTone(140, 0.16, "sawtooth", 70);
       if (state.lives <= 0) {
         triggerGameOver();
         return;
       }
+      playTone(140, 0.16, "sawtooth", 70);
       state.player.x = Math.round((canvas.width - state.player.w) / 2);
       state.player.invulnUntil = now + 1200;
     }
@@ -554,7 +579,7 @@ function drawStars(now) {
 }
 
 function drawAttractScene(now) {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = prefersReducedMotion.matches;
   const shift = reduced ? 0 : Math.round(Math.sin(now / 1200) * 28);
   const frame = reduced
     ? BUG_SPRITE
@@ -668,7 +693,7 @@ document.addEventListener("keydown", (e) => {
   if (state.isPoweringOff) return;
 
   if (e.key === "Escape" || e.key === "p" || e.key === "P") {
-    if (state.mode === "playing" || state.mode === "paused") {
+    if (!e.repeat && (state.mode === "playing" || state.mode === "paused")) {
       e.preventDefault();
       togglePause();
     }
@@ -684,8 +709,11 @@ document.addEventListener("keydown", (e) => {
   }
 
   if (state.mode === "gameover" && (e.key === " " || e.key === "Enter")) {
-    e.preventDefault();
-    startGame();
+    const tag = document.activeElement?.tagName;
+    if (tag !== "A" && tag !== "BUTTON") {
+      e.preventDefault();
+      startGame();
+    }
     return;
   }
 
@@ -751,14 +779,12 @@ const bindTouch = (el, key) => {
     },
     { passive: false },
   );
-  el.addEventListener(
-    "touchend",
-    (e) => {
-      e.preventDefault();
-      state.keys[key] = false;
-    },
-    { passive: false },
-  );
+  const stop = (e) => {
+    e.preventDefault();
+    state.keys[key] = false;
+  };
+  el.addEventListener("touchend", stop, { passive: false });
+  el.addEventListener("touchcancel", stop, { passive: false });
 };
 bindTouch(els.touchLeft, "left");
 bindTouch(els.touchRight, "right");

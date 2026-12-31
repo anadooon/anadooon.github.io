@@ -11,16 +11,14 @@
   <meta property="og:description" content="Archivo interactivo Cover Flow de cajas de CD de Daniel Anadón (anadooon).">
   <meta property="og:image" content="../assets/mimikyu-dev.jpg">
   <link rel="icon" type="image/png" href="../assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/fonts.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/coverflow.css">
 </head>
 <body>
   <a href="#stage" class="skip-link" data-i18n="skip_content">Saltar al contenido</a>
 
-  <div class="wii-shell wii-shell--coverflow">
+  <div class="wii-shell wii-shell--coverflow" id="cf-shell">
     <header class="wii-topstrip">
       <nav class="wii-top-nav" aria-label="Navegación principal">
         <a href="../" class="top-nav-link" data-i18n="nav_about">Sobre mí</a>
@@ -103,6 +101,37 @@
         </div>
       </div>
     </footer>
+  </div>
+
+  <!-- Pantalla de canal previa a abrir un proyecto -->
+  <div class="ch-overlay is-hidden" id="ch-overlay" role="dialog" aria-modal="true" aria-labelledby="ch-title">
+    <section class="ch-screen" id="ch-screen">
+      <div class="ch-bg" id="ch-bg" aria-hidden="true"></div>
+
+      <div class="ch-top">
+        <span class="ch-mode-tag" id="ch-tag">—</span>
+        <span class="ch-badge">anadooon</span>
+      </div>
+
+      <div class="ch-hero">
+        <div class="ch-cover-frame" id="ch-cover-frame"></div>
+        <div class="ch-info">
+          <h2 class="ch-title" id="ch-title">—</h2>
+          <p class="ch-desc" id="ch-desc">—</p>
+          <ul class="ch-tags" id="ch-tags" aria-label="Etiquetas"></ul>
+        </div>
+      </div>
+
+      <div class="ch-tray">
+        <button type="button" class="ch-pill-btn" id="ch-back" data-i18n="channel_back">Volver</button>
+        <a class="ch-pill-btn" id="ch-github" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">GitHub</a>
+        <a class="ch-pill-btn ch-pill-btn--primary" id="ch-open" data-i18n="open_project" aria-disabled="true" tabindex="-1">Abrir</a>
+      </div>
+
+      <div class="ch-scanlines" aria-hidden="true"></div>
+      <div class="ch-vignette" aria-hidden="true"></div>
+      <div class="ch-glare" aria-hidden="true"></div>
+    </section>
   </div>
 
   <script type="module" src="../js/app.js"></script>

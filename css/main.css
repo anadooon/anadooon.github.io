@@ -96,8 +96,9 @@ button:focus-visible {
   gap: 16px;
   min-height: clamp(62px, 6.4vh, 74px);
   padding: 10px clamp(20px, 3vw, 48px);
-  background: linear-gradient(180deg, #1b1b19 0%, #161614 100%);
+  background: linear-gradient(180deg, #1d1d1a 0%, #161614 100%);
   border-bottom: 2.5px solid var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
 }
 
 .wii-top-nav {
@@ -115,29 +116,35 @@ button:focus-visible {
   font-weight: 500;
   white-space: nowrap;
   border: 1.5px solid transparent;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .top-nav-link:hover {
   color: var(--text-primary);
-  background-color: var(--surface-elevated);
+  background: linear-gradient(180deg, #2a2a26 0%, #1e1e1b 100%);
   border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(242, 240, 236, 0.09), inset 0 -2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .top-nav-link[aria-current="page"] {
   color: var(--text-primary);
-  background-color: var(--accent-dim);
+  background: linear-gradient(180deg, rgba(180, 145, 210, 0.22) 0%, rgba(180, 145, 210, 0.1) 100%);
   border-color: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(242, 240, 236, 0.14), inset 0 -2px 5px rgba(0, 0, 0, 0.28);
 }
 
 .wii-title-pill {
   justify-self: center;
   width: 100%;
   max-width: 600px;
-  padding: 9px 26px;
-  background-color: var(--surface);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 10px;
+  padding: 10px 30px;
+  background: linear-gradient(180deg, #252522 0%, #1c1c1a 52%, #171715 100%);
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 240, 236, 0.12),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.44),
+    0 2px 6px rgba(0, 0, 0, 0.25);
   text-align: center;
   font-size: clamp(1rem, 1.35vw, 1.2rem);
   font-weight: 600;
@@ -162,33 +169,38 @@ button:focus-visible {
 }
 
 .wii-open-pill {
-  padding: 8px 20px;
+  padding: 8px 22px;
   border-radius: 999px;
-  background-color: var(--accent);
-  border: 1.5px solid var(--accent);
+  background: linear-gradient(180deg, #c6a8e2 0%, #b491d2 48%, #9e79be 52%, #ad88cd 100%);
+  border: 1.5px solid #d4bae9;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.3);
   color: var(--bg);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .wii-open-pill:hover:not([aria-disabled="true"]) {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
+  filter: brightness(1.07);
   transform: translateY(-1px);
 }
 
 .wii-open-pill[aria-disabled="true"] {
-  background-color: var(--surface);
+  background: var(--surface);
   border-color: var(--border-strong);
   color: var(--text-muted);
+  box-shadow: none;
   opacity: 0.5;
   pointer-events: none;
 }
 
 /* =========================================
-   SOBRE MÍ — CUADRÍCULA DE CANALES
+   SOBRE MÍ — CANALES CON SILUETA WII SUTIL
+   (abombado muy contenido + esquinas continuas)
    ========================================= */
 .about-main {
   flex: 1;
@@ -203,47 +215,109 @@ button:focus-visible {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(16px, 1.5vw, 22px);
+  gap: clamp(18px, 1.6vw, 24px);
 }
 
 .wii-channel {
   position: relative;
   display: flex;
-  background-color: var(--surface);
-  border: 2px solid var(--border-strong);
-  border-radius: 18px;
+  background: radial-gradient(
+    120% 95% at 50% 8%,
+    #252522 0%,
+    #1c1c1a 58%,
+    #141412 100%
+  );
+  border: none;
+  border-radius: 0;
   color: var(--text-primary);
   text-decoration: none;
   overflow: hidden;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  -webkit-mask-image: var(--wii-mask);
+  mask-image: var(--wii-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+}
+
+/* Brillo superior curvo (menisco) */
+.wii-channel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8%;
+  right: -8%;
+  height: 48%;
+  border-radius: 0 0 50% 50% / 0 0 28px 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(242, 240, 236, 0.055) 0%,
+    rgba(242, 240, 236, 0.01) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Borde moldeado + sombra interior siguiendo la curva SVG exacta */
+.wii-channel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--wii-rim);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Mantiene contenido por encima del brillo sin pisar absolute en badges/copy */
+.wii-channel > :not(.channel-badge):not(.copy-btn):not(.sr-only) {
+  position: relative;
+  z-index: 1;
 }
 
 a.wii-channel:hover,
 a.wii-channel:focus-visible,
 .wii-channel--email:has(.email-main-link:hover),
 .wii-channel--email:has(.email-main-link:focus-visible) {
-  border-color: var(--accent);
-  background-color: var(--surface-elevated);
-  box-shadow: 0 0 0 3px rgba(180, 145, 210, 0.22);
-  transform: scale(1.015);
+  background: radial-gradient(
+    120% 95% at 50% 8%,
+    #2c2931 0%,
+    #222120 58%,
+    #171615 100%
+  );
+  transform: scale(1.022);
   outline: none;
 }
 
-/* Canal principal de perfil */
+a.wii-channel:hover::after,
+a.wii-channel:focus-visible::after,
+.wii-channel--email:has(.email-main-link:hover)::after,
+.wii-channel--email:has(.email-main-link:focus-visible)::after {
+  background-image: var(--wii-rim-hover);
+}
+
+/* Canal principal de perfil (648×220) */
 .wii-channel--profile {
   grid-column: span 2;
   align-items: center;
   gap: clamp(20px, 2.2vw, 30px);
-  padding: clamp(24px, 2.4vw, 34px);
+  padding: clamp(24px, 2.4vw, 32px) clamp(28px, 2.8vw, 38px);
   min-height: clamp(192px, 22vh, 232px);
+  --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 648 220' preserveAspectRatio='none'%3E%3Cpath d='M 28 1.5 Q 324 -1.5 620 1.5 C 635.3 1.7 644.6 11.3 645.5 26 Q 650.5 110 645.5 194 C 644.6 208.7 635.3 218.3 620 218.5 Q 324 221.5 28 218.5 C 12.7 218.3 3.4 208.7 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.3 12.7 1.7 28 1.5 Z' fill='%23000'/%3E%3C/svg%3E");
+  --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 648 220' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 28 1.5 Q 324 -1.5 620 1.5 C 635.3 1.7 644.6 11.3 645.5 26 Q 650.5 110 645.5 194 C 644.6 208.7 635.3 218.3 620 218.5 Q 324 221.5 28 218.5 C 12.7 218.3 3.4 208.7 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.3 12.7 1.7 28 1.5 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='16'/%3E%3Cpath d='M 28 1.5 Q 324 -1.5 620 1.5 C 635.3 1.7 644.6 11.3 645.5 26 Q 650.5 110 645.5 194 C 644.6 208.7 635.3 218.3 620 218.5 Q 324 221.5 28 218.5 C 12.7 218.3 3.4 208.7 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.3 12.7 1.7 28 1.5 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
 }
 
 .profile-avatar-wrap {
   width: clamp(112px, 9.5vw, 136px);
   height: clamp(112px, 9.5vw, 136px);
   flex-shrink: 0;
-  border-radius: 14px;
-  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  border: 2px solid #494942;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.4),
+    0 4px 10px rgba(0, 0, 0, 0.32);
   overflow: hidden;
   background-color: var(--bg);
 }
@@ -295,33 +369,76 @@ a.wii-channel:focus-visible,
   color: var(--text-muted);
 }
 
-/* Canales Proyectos y Bit Invaders */
+/* Canales Proyectos y Bit Invaders (312×220) */
 .wii-channel--disc,
 .wii-channel--game {
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px;
+  padding: 20px 26px 22px;
   min-height: clamp(192px, 22vh, 232px);
+  --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 220' preserveAspectRatio='none'%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='%23000'/%3E%3C/svg%3E");
+  --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 220' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='16'/%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
+  --wii-rim-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 220' preserveAspectRatio='none'%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='none' stroke='rgba(180,145,210,0.34)' stroke-width='14'/%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='none' stroke='%23b491d2' stroke-width='5'/%3E%3C/svg%3E");
 }
 
 .channel-badge {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  top: 16px;
+  right: 26px;
+  z-index: 2;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
 }
 
+/* Ventana interior del canal con misma silueta sutil (260×112) */
 .channel-mini-art {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+  margin-top: 14px;
+  margin-bottom: 12px;
   background-color: var(--bg);
+  overflow: hidden;
+  --mini-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 112' preserveAspectRatio='none'%3E%3Cpath d='M 18 1 Q 130 -1 242 1 C 251.9 1.2 257.7 7.8 258.5 18 Q 261.5 56 258.5 94 C 257.7 104.2 251.9 110.8 242 111 Q 130 113 18 111 C 8.1 110.8 2.3 104.2 1.5 94 Q -1.5 56 1.5 18 C 2.3 7.8 8.1 1.2 18 1 Z' fill='%23000'/%3E%3C/svg%3E");
+  --mini-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 112' preserveAspectRatio='none'%3E%3Cpath d='M 18 1 Q 130 -1 242 1 C 251.9 1.2 257.7 7.8 258.5 18 Q 261.5 56 258.5 94 C 257.7 104.2 251.9 110.8 242 111 Q 130 113 18 111 C 8.1 110.8 2.3 104.2 1.5 94 Q -1.5 56 1.5 18 C 2.3 7.8 8.1 1.2 18 1 Z' fill='none' stroke='rgba(0,0,0,0.55)' stroke-width='10'/%3E%3Cpath d='M 18 1 Q 130 -1 242 1 C 251.9 1.2 257.7 7.8 258.5 18 Q 261.5 56 258.5 94 C 257.7 104.2 251.9 110.8 242 111 Q 130 113 18 111 C 8.1 110.8 2.3 104.2 1.5 94 Q -1.5 56 1.5 18 C 2.3 7.8 8.1 1.2 18 1 Z' fill='none' stroke='%233b3b35' stroke-width='3'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--mini-mask);
+  mask-image: var(--mini-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.channel-mini-art::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8%;
+  right: -8%;
+  height: 46%;
+  border-radius: 0 0 50% 50% / 0 0 18px 18px;
+  background: linear-gradient(180deg, rgba(242, 240, 236, 0.06) 0%, rgba(242, 240, 236, 0) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.channel-mini-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--mini-rim);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.channel-mini-art > * {
+  position: relative;
+  z-index: 1;
 }
 
 .channel-mini-art--cds {
@@ -349,7 +466,7 @@ a.wii-channel:focus-visible,
 }
 
 .channel-mini-art--crt {
-  background: radial-gradient(circle at center, rgba(180, 145, 210, 0.14) 0%, #10100f 75%);
+  background: radial-gradient(circle at center, rgba(180, 145, 210, 0.16) 0%, #10100f 75%);
 }
 
 .mini-invader-svg {
@@ -360,6 +477,7 @@ a.wii-channel:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 3px;
+  padding: 0 4px;
 }
 
 .channel-name {
@@ -374,17 +492,24 @@ a.wii-channel:focus-visible,
   color: var(--text-muted);
 }
 
-/* Canales de contacto */
+/* Canales de contacto (312×132) */
 .wii-channel--link {
   flex-direction: column;
   justify-content: space-between;
   min-height: clamp(118px, 13.5vh, 144px);
-  padding: 20px 22px;
+  padding: 20px 26px;
+  --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 132' preserveAspectRatio='none'%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='%23000'/%3E%3C/svg%3E");
+  --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 132' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='14'/%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
+  --wii-rim-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 132' preserveAspectRatio='none'%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='rgba(180,145,210,0.34)' stroke-width='14'/%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='%23b491d2' stroke-width='5'/%3E%3C/svg%3E");
 }
 
+/* Canal email (648×132) */
 .wii-channel--email {
   grid-column: span 2;
   padding: 0;
+  --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 648 132' preserveAspectRatio='none'%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='%23000'/%3E%3C/svg%3E");
+  --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 648 132' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='14'/%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
+  --wii-rim-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 648 132' preserveAspectRatio='none'%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='none' stroke='rgba(180,145,210,0.34)' stroke-width='14'/%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='none' stroke='%23b491d2' stroke-width='5'/%3E%3C/svg%3E");
 }
 
 .email-main-link {
@@ -392,7 +517,7 @@ a.wii-channel:focus-visible,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 22px;
+  padding: 20px 28px;
   text-decoration: none;
   color: var(--text-primary);
 }
@@ -414,17 +539,19 @@ a.wii-channel:focus-visible,
 
 .copy-btn {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 6px 14px;
+  top: 18px;
+  right: 26px;
+  z-index: 2;
+  padding: 6px 15px;
   border-radius: 999px;
-  background-color: var(--bg);
+  background: linear-gradient(180deg, #252522 0%, #191917 100%);
   border: 1.5px solid var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(242, 240, 236, 0.09), inset 0 -2px 4px rgba(0, 0, 0, 0.35);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--text-muted);
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .copy-btn:hover {
@@ -433,22 +560,24 @@ a.wii-channel:focus-visible,
 }
 
 .copy-btn.is-copied {
-  background-color: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(180deg, #c6a8e2 0%, #a580c5 100%);
+  border-color: #d4bae9;
   color: var(--bg);
   font-weight: 500;
 }
 
-/* Canal Stack (borde sólido sin degradado y espacio generoso) */
+/* Canal Stack (1320×118) */
 .wii-channel--stack {
   grid-column: 1 / -1;
   flex-direction: column;
   padding: 18px 0 22px;
   gap: 14px;
+  --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1320 118' preserveAspectRatio='none'%3E%3Cpath d='M 20 1.2 Q 660 -1.2 1300 1.2 C 1311.1 1.2 1317.6 8.7 1318.5 20 Q 1321.5 59 1318.5 98 C 1317.6 109.3 1311.1 116.8 1300 116.8 Q 660 119.2 20 116.8 C 8.9 116.8 2.4 109.3 1.5 98 Q -1.5 59 1.5 20 C 2.4 8.7 8.9 1.2 20 1.2 Z' fill='%23000'/%3E%3C/svg%3E");
+  --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1320 118' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 20 1.2 Q 660 -1.2 1300 1.2 C 1311.1 1.2 1317.6 8.7 1318.5 20 Q 1321.5 59 1318.5 98 C 1317.6 109.3 1311.1 116.8 1300 116.8 Q 660 119.2 20 116.8 C 8.9 116.8 2.4 109.3 1.5 98 Q -1.5 59 1.5 20 C 2.4 8.7 8.9 1.2 20 1.2 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='14'/%3E%3Cpath d='M 20 1.2 Q 660 -1.2 1300 1.2 C 1311.1 1.2 1317.6 8.7 1318.5 20 Q 1321.5 59 1318.5 98 C 1317.6 109.3 1311.1 116.8 1300 116.8 Q 660 119.2 20 116.8 C 8.9 116.8 2.4 109.3 1.5 98 Q -1.5 59 1.5 20 C 2.4 8.7 8.9 1.2 20 1.2 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
 }
 
 .stack-head {
-  padding: 0 22px;
+  padding: 0 30px;
 }
 
 .stack-label {
@@ -462,6 +591,8 @@ a.wii-channel:focus-visible,
   overflow: hidden;
   border-top: 1px solid var(--border);
   padding: 18px 0 4px;
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 
 .marquee-track {
@@ -495,7 +626,7 @@ a.wii-channel:focus-visible,
   font-size: 0.78rem;
   line-height: 1.25;
   color: var(--text-primary);
-  opacity: 0.6;
+  opacity: 0.62;
   white-space: nowrap;
   transition: color 0.15s ease, opacity 0.15s ease;
 }
@@ -557,7 +688,7 @@ a.wii-channel:focus-visible,
   gap: clamp(14px, 1.8vw, 28px);
 }
 
-/* Orbes circulares izquierdo (anadooon) y derecho (mailto) */
+/* Orbes abombados izquierdo (anadooon) y derecho (mailto) */
 .wii-orb {
   width: clamp(82px, 6.2vw, 96px);
   height: clamp(82px, 6.2vw, 96px);
@@ -566,11 +697,13 @@ a.wii-channel:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 38% 30%, #2a2a26 0%, #20201d 60%, #171715 100%);
-  border: 2px solid var(--border-strong);
+  background: radial-gradient(circle at 38% 24%, #31312d 0%, #22221f 58%, #161614 100%);
+  border: 2px solid #484842;
   box-shadow:
+    inset 0 2px 2px rgba(242, 240, 236, 0.16),
+    inset 0 -7px 12px rgba(0, 0, 0, 0.52),
     0 0 0 5px #141413,
-    0 0 0 6.5px #2e2e2a;
+    0 0 0 6.5px #32322d;
   color: var(--text-primary);
   text-decoration: none;
   font-family: var(--font-mono);
@@ -589,22 +722,27 @@ a.wii-channel:focus-visible,
   border-color: var(--accent);
   color: var(--accent);
   box-shadow:
-    0 0 0 5px rgba(180, 145, 210, 0.2),
+    inset 0 2px 2px rgba(242, 240, 236, 0.2),
+    inset 0 -7px 12px rgba(0, 0, 0, 0.48),
+    0 0 0 5px rgba(180, 145, 210, 0.22),
     0 0 0 6.5px var(--accent);
-  transform: scale(1.04);
+  transform: scale(1.05);
   outline: none;
 }
 
-/* Control segmentado ES | EN (sin caja SD) */
+/* Control segmentado ES | EN abombado */
 .wii-lang-pill {
   display: inline-flex;
   align-items: center;
   height: 44px;
   padding: 4px;
   gap: 2px;
-  background-color: var(--bg);
-  border: 2px solid var(--border-strong);
+  background: linear-gradient(180deg, #1b1b18 0%, #121211 100%);
+  border: 2px solid #42423c;
   border-radius: 999px;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(242, 240, 236, 0.08);
 }
 
 .lang-btn {
@@ -619,7 +757,7 @@ a.wii-channel:focus-visible,
   font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
-  transition: color 0.14s ease, background-color 0.14s ease;
+  transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }
 
 .lang-btn:hover {
@@ -627,12 +765,13 @@ a.wii-channel:focus-visible,
 }
 
 .lang-btn[aria-pressed="true"] {
-  background-color: var(--accent);
+  background: linear-gradient(180deg, #c6a8e2 0%, #b491d2 50%, #9d78bd 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 1px 3px rgba(0, 0, 0, 0.35);
   color: var(--bg);
   font-weight: 700;
 }
 
-/* Control SFX con misma altura y lenguaje visual que ES | EN */
+/* Control SFX abombado */
 .wii-sfx-pill {
   display: inline-flex;
   align-items: center;
@@ -640,16 +779,20 @@ a.wii-channel:focus-visible,
   gap: 8px;
   height: 44px;
   padding: 0 18px;
-  background-color: var(--bg);
-  border: 2px solid var(--border-strong);
+  background: linear-gradient(180deg, #272724 0%, #1b1b19 52%, #151513 100%);
+  border: 2px solid #42423c;
   border-radius: 999px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 240, 236, 0.11),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.42),
+    0 2px 6px rgba(0, 0, 0, 0.28);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
 .wii-sfx-pill:hover {
@@ -659,7 +802,7 @@ a.wii-channel:focus-visible,
 
 .wii-sfx-pill[data-sfx="on"] {
   border-color: var(--accent);
-  background-color: var(--accent-dim);
+  background: linear-gradient(180deg, rgba(180, 145, 210, 0.24) 0%, rgba(180, 145, 210, 0.1) 100%);
   color: var(--accent);
 }
 
@@ -675,7 +818,7 @@ a.wii-channel:focus-visible,
   display: block;
 }
 
-/* Columna central: reloj exactamente sobre la línea curva, fecha dentro */
+/* Columna central: reloj sobre la línea curva, fecha dentro */
 .wii-center-col {
   display: grid;
   grid-template-rows: 96px 68px;
@@ -761,6 +904,11 @@ a.wii-channel:focus-visible,
   .wii-channel--email {
     grid-column: span 2;
   }
+
+  .wii-channel--stack {
+    --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 648 132' preserveAspectRatio='none'%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='%23000'/%3E%3C/svg%3E");
+    --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 648 132' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='14'/%3E%3Cpath d='M 22 1.2 Q 324 -1.2 626 1.2 C 638.3 1.3 645.7 9.5 646.5 22 Q 649.5 66 646.5 110 C 645.7 122.5 638.3 130.7 626 130.8 Q 324 133.2 22 130.8 C 9.7 130.7 2.3 122.5 1.5 110 Q -1.5 66 1.5 22 C 2.3 9.5 9.7 1.3 22 1.2 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
+  }
 }
 
 @media (max-width: 760px) {
@@ -792,7 +940,7 @@ a.wii-channel:focus-visible,
     height: 44px;
     padding: 0 14px;
     border-radius: 999px;
-    box-shadow: none;
+    box-shadow: inset 0 1.5px 0 rgba(242, 240, 236, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
     font-size: 0.8rem;
   }
 
@@ -838,6 +986,16 @@ a.wii-channel:focus-visible,
   .wii-channel--profile {
     flex-direction: column;
     align-items: flex-start;
+    padding: 24px 26px;
+    --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 220' preserveAspectRatio='none'%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='%23000'/%3E%3C/svg%3E");
+    --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 220' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='16'/%3E%3Cpath d='M 26 1.2 Q 156 -1.2 286 1.2 C 300.1 1.5 308.6 11.1 309.5 26 Q 314.5 110 309.5 194 C 308.6 208.9 300.1 218.5 286 218.8 Q 156 221.2 26 218.8 C 11.9 218.5 3.4 208.9 2.5 194 Q -2.5 110 2.5 26 C 3.4 11.1 11.9 1.5 26 1.2 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
+  }
+
+  .wii-channel--email,
+  .wii-channel--stack {
+    --wii-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 132' preserveAspectRatio='none'%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='%23000'/%3E%3C/svg%3E");
+    --wii-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 132' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235c5c54'/%3E%3Cstop offset='0.5' stop-color='%2343433d'/%3E%3Cstop offset='1' stop-color='%2333332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='rgba(0,0,0,0.46)' stroke-width='14'/%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3C/svg%3E");
+    --wii-rim-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 312 132' preserveAspectRatio='none'%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='rgba(180,145,210,0.34)' stroke-width='14'/%3E%3Cpath d='M 22 1 Q 156 -1 290 1 C 302.3 1.2 309.6 9.4 310.5 22 Q 313.5 66 310.5 110 C 309.6 122.6 302.3 130.8 290 131 Q 156 133 22 131 C 9.7 130.8 2.4 122.6 1.5 110 Q -1.5 66 1.5 22 C 2.4 9.4 9.7 1.2 22 1 Z' fill='none' stroke='%23b491d2' stroke-width='5'/%3E%3C/svg%3E");
   }
 
   .wii-sfx-pill {

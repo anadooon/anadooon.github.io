@@ -1,0 +1,141 @@
+/* Pantalla de inicio estilo Wii */
+html.wii-boot-pending,
+html.wii-boot-pending body {
+  background-color: #0b0b0c !important;
+  overflow: hidden !important;
+}
+
+html.wii-boot-pending body > *:not(.wii-boot-overlay) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.wii-boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 84px;
+  background-color: #0b0b0c;
+  color: #eceae4;
+  font-family: var(--font-ui, 'Space Grotesk', system-ui, -apple-system, sans-serif);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 0.36s ease;
+}
+
+.wii-boot-overlay.is-leaving {
+  opacity: 0;
+}
+
+.wii-boot-content {
+  max-width: 820px;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.wii-boot-overlay.is-visible .wii-boot-content {
+  opacity: 1;
+}
+
+.wii-boot-heading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.6vw, 18px);
+  margin-bottom: clamp(28px, 5vh, 52px);
+}
+
+.wii-boot-icon {
+  width: clamp(28px, 3.8vw, 42px);
+  height: auto;
+  flex-shrink: 0;
+}
+
+.wii-boot-title {
+  font-size: clamp(1.15rem, 3vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: #eceae4;
+}
+
+.wii-boot-body {
+  max-width: 760px;
+  margin: 0 auto clamp(28px, 5vh, 52px);
+  font-size: clamp(0.84rem, 1.65vw, 1.24rem);
+  font-weight: 500;
+  line-height: 1.9;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #d5d2cb;
+}
+
+.wii-boot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wii-boot-online {
+  font-size: clamp(0.82rem, 1.35vw, 1.05rem);
+  color: var(--text-muted, #9e9a93);
+  letter-spacing: 0.02em;
+}
+
+.wii-boot-url {
+  font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: clamp(0.95rem, 1.8vw, 1.42rem);
+  color: var(--accent, #b491d2);
+  letter-spacing: 0.04em;
+}
+
+.wii-boot-hint {
+  position: absolute;
+  bottom: clamp(22px, 5vh, 44px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: clamp(0.72rem, 1.15vw, 0.85rem);
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #9e9a93);
+  opacity: 0;
+}
+
+@keyframes wii-boot-fade-in {
+  from { opacity: 0; }
+  to { opacity: 0.82; }
+}
+
+@keyframes wii-boot-pulse {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 0.92; }
+}
+
+.wii-boot-overlay.show-hint .wii-boot-hint {
+  animation:
+    wii-boot-fade-in 0.5s ease forwards,
+    wii-boot-pulse 2.2s ease-in-out 0.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-boot-overlay,
+  .wii-boot-content {
+    transition-duration: 0.01ms !important;
+  }
+
+  .wii-boot-overlay.show-hint .wii-boot-hint {
+    animation: none;
+    opacity: 0.85;
+  }
+}

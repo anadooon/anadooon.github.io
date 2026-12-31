@@ -1,6 +1,5 @@
 :root {
   --crt-outer: #000000;
-  --crt-bezel-radius: clamp(22px, 4vw, 44px);
   --bg: #141413;
   --surface: #1c1c1a;
   --surface-elevated: #242421;
@@ -12,6 +11,14 @@
   --accent-hover: #c5a6e0;
   --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Silueta CRT 16:9 sutil sin recortar esquinas (1280×720 — 8px lateral, 4px sup/inf, esquina 36×40) */
+  --crt-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720' preserveAspectRatio='none'%3E%3Cpath d='M 44 4 Q 640 -4 1236 4 C 1255.9 4.3 1270.9 21.9 1272 44 Q 1288 360 1272 676 C 1270.9 698.1 1255.9 715.7 1236 716 Q 640 724 44 716 C 24.1 715.7 9.1 698.1 8 676 Q -8 360 8 44 C 9.1 21.9 24.1 4.3 44 4 Z' fill='%23000'/%3E%3C/svg%3E");
+  --crt-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720' preserveAspectRatio='none'%3E%3Cpath d='M 44 4 Q 640 -4 1236 4 C 1255.9 4.3 1270.9 21.9 1272 44 Q 1288 360 1272 676 C 1270.9 698.1 1255.9 715.7 1236 716 Q 640 724 44 716 C 24.1 715.7 9.1 698.1 8 676 Q -8 360 8 44 C 9.1 21.9 24.1 4.3 44 4 Z' fill='none' stroke='rgba(0,0,0,0.38)' stroke-width='12'/%3E%3Cpath d='M 44 4 Q 640 -4 1236 4 C 1255.9 4.3 1270.9 21.9 1272 44 Q 1288 360 1272 676 C 1270.9 698.1 1255.9 715.7 1236 716 Q 640 724 44 716 C 24.1 715.7 9.1 698.1 8 676 Q -8 360 8 44 C 9.1 21.9 24.1 4.3 44 4 Z' fill='none' stroke='rgba(242,240,236,0.12)' stroke-width='3'/%3E%3C/svg%3E");
+
+  /* Silueta panel de pausa / game over sutil (540×290 — 3px lateral, 1.6px sup/inf) */
+  --panel-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 290' preserveAspectRatio='none'%3E%3Cpath d='M 32 1.6 Q 270 -1.6 508 1.6 C 525.4 1.8 536 13.8 537 32 Q 543 145 537 258 C 536 276.2 525.4 288.2 508 288.4 Q 270 291.6 32 288.4 C 14.6 288.2 4 276.2 3 258 Q -3 145 3 32 C 4 13.8 14.6 1.8 32 1.6 Z' fill='%23000'/%3E%3C/svg%3E");
+  --panel-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 290' preserveAspectRatio='none'%3E%3Cpath d='M 32 1.6 Q 270 -1.6 508 1.6 C 525.4 1.8 536 13.8 537 32 Q 543 145 537 258 C 536 276.2 525.4 288.2 508 288.4 Q 270 291.6 32 288.4 C 14.6 288.2 4 276.2 3 258 Q -3 145 3 32 C 4 13.8 14.6 1.8 32 1.6 Z' fill='none' stroke='rgba(0,0,0,0.48)' stroke-width='16'/%3E%3Cpath d='M 32 1.6 Q 270 -1.6 508 1.6 C 525.4 1.8 536 13.8 537 32 Q 543 145 537 258 C 536 276.2 525.4 288.2 508 288.4 Q 270 291.6 32 288.4 C 14.6 288.2 4 276.2 3 258 Q -3 145 3 32 C 4 13.8 14.6 1.8 32 1.6 Z' fill='none' stroke='%23b491d2' stroke-width='5'/%3E%3C/svg%3E");
 }
 
 *,
@@ -58,11 +65,24 @@ button:focus-visible {
   aspect-ratio: 16 / 9;
   max-height: calc(100dvh - 20px);
   background-color: #10100f;
-  border-radius: var(--crt-bezel-radius);
   overflow: hidden;
-  box-shadow:
-    inset 0 0 0 2px rgba(242, 240, 236, 0.08),
-    inset 0 0 48px rgba(0, 0, 0, 0.6);
+  -webkit-mask-image: var(--crt-mask);
+  mask-image: var(--crt-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.crt-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--crt-rim);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 35;
 }
 
 #game-canvas {
@@ -83,7 +103,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: clamp(10px, 2%, 18px) clamp(20px, 4.5%, 44px);
+  padding: clamp(14px, 2.2%, 34px) clamp(32px, 5%, 96px);
   font-family: var(--font-mono);
   font-size: clamp(0.7rem, 1.3vw, 0.88rem);
   color: var(--text-primary);
@@ -95,10 +115,13 @@ button:focus-visible {
 }
 
 .hud-menu-btn {
-  padding: 5px 14px;
+  padding: 5px 15px;
   border-radius: 999px;
-  background-color: rgba(28, 28, 26, 0.92);
-  border: 1.5px solid var(--border-strong);
+  background: linear-gradient(180deg, #2a2a26 0%, #1c1c1a 52%, #151513 100%);
+  border: 1.5px solid #44443e;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 240, 236, 0.12),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.4);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: clamp(0.68rem, 1.1vw, 0.78rem);
@@ -112,7 +135,7 @@ button:focus-visible {
 }
 
 /* =========================================
-   PANTALLA INICIAL (NEGATIVO / MORADO)
+   PANTALLA INICIAL (NEGRO / MORADO)
    ========================================= */
 .banner-screen {
   position: absolute;
@@ -128,7 +151,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(14px, 2.8%, 26px) clamp(20px, 4.2%, 44px) 0;
+  padding: clamp(16px, 2.4%, 36px) clamp(32px, 5%, 96px) 0;
 }
 
 .banner-mode-tag {
@@ -139,24 +162,24 @@ button:focus-visible {
 }
 
 .banner-badge {
-  padding: 3px 14px;
-  border: 1.5px solid var(--border-strong);
+  padding: 4px 16px;
+  border: 1.5px solid #464640;
   border-radius: 999px;
-  background-color: rgba(20, 20, 19, 0.72);
+  background: linear-gradient(180deg, rgba(38, 38, 34, 0.86) 0%, rgba(20, 20, 19, 0.82) 100%);
+  box-shadow: inset 0 1px 0 rgba(242, 240, 236, 0.12), inset 0 -2px 4px rgba(0, 0, 0, 0.38);
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: clamp(0.7rem, 1.2vw, 0.86rem);
   font-weight: 500;
 }
 
-/* Zona inferior-media sobre el canvas attract-mode */
 .banner-hero {
   margin-top: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(10px, 2vh, 18px);
-  padding: 18px clamp(16px, 4%, 40px) clamp(14px, 2.6vh, 26px);
+  padding: 18px clamp(20px, 4.5%, 48px) clamp(14px, 2.6vh, 26px);
   background: linear-gradient(180deg, transparent 0%, rgba(16, 16, 15, 0.76) 36%, rgba(16, 16, 15, 0.92) 100%);
   text-align: center;
 }
@@ -180,7 +203,6 @@ button:focus-visible {
   color: var(--text-primary);
 }
 
-/* Leyenda fija con toda la info visible de golpe */
 .banner-legend {
   display: flex;
   flex-wrap: wrap;
@@ -199,24 +221,26 @@ button:focus-visible {
 }
 
 .legend-chip kbd {
-  padding: 2px 7px;
-  border-radius: 5px;
-  background-color: var(--surface);
-  border: 1px solid var(--border-strong);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #272724 0%, #191917 100%);
+  border: 1px solid #42423c;
+  box-shadow: inset 0 1px 0 rgba(242, 240, 236, 0.1), inset 0 -1px 3px rgba(0, 0, 0, 0.4);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.92em;
 }
 
 .legend-chip--hi {
-  padding: 2px 10px;
+  padding: 3px 12px;
   border-radius: 999px;
   border: 1px solid var(--accent);
-  background-color: rgba(180, 145, 210, 0.14);
+  background: linear-gradient(180deg, rgba(180, 145, 210, 0.22) 0%, rgba(180, 145, 210, 0.1) 100%);
+  box-shadow: inset 0 1px 0 rgba(242, 240, 236, 0.12);
   color: var(--accent);
 }
 
-/* Bandeja inferior oscura con 2 botones Wii */
+/* Bandeja inferior oscura con 2 botones abombados estilo Wii */
 .banner-tray {
   height: 23%;
   min-height: 76px;
@@ -224,7 +248,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-evenly;
   gap: clamp(12px, 3vw, 48px);
-  padding: 0 clamp(18px, 5%, 56px);
+  padding: 0 clamp(32px, 5.2%, 96px) clamp(8px, 1.2%, 16px);
   background:
     repeating-linear-gradient(
       to bottom,
@@ -242,11 +266,15 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   min-width: clamp(132px, 28%, 290px);
-  padding: clamp(9px, 1.7vh, 14px) clamp(18px, 3vw, 34px);
+  padding: clamp(10px, 1.8vh, 15px) clamp(20px, 3vw, 36px);
   border-radius: 999px;
-  background-color: var(--surface-elevated);
-  border: 2px solid var(--border-strong);
-  box-shadow: 0 0 0 4px rgba(10, 10, 9, 0.55);
+  background: linear-gradient(180deg, #32322d 0%, #262622 48%, #1d1d1a 52%, #232320 100%);
+  border: 2px solid #4c4c45;
+  box-shadow:
+    inset 0 2px 1px rgba(242, 240, 236, 0.14),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.42),
+    0 0 0 4px rgba(10, 10, 9, 0.58),
+    0 6px 14px rgba(0, 0, 0, 0.35);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: clamp(0.9rem, 1.9vw, 1.4rem);
@@ -254,36 +282,46 @@ button:focus-visible {
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
 .wii-pill-btn:hover,
 .wii-pill-btn:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
-  transform: scale(1.03);
+  box-shadow:
+    inset 0 2px 1px rgba(242, 240, 236, 0.18),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.38),
+    0 0 0 4px rgba(180, 145, 210, 0.25),
+    0 8px 18px rgba(0, 0, 0, 0.42);
+  transform: scale(1.04);
   outline: none;
 }
 
 .wii-pill-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .wii-pill-btn--primary {
-  background-color: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(180deg, #c6a8e2 0%, #b491d2 48%, #9e79be 52%, #ad88cd 100%);
+  border-color: #d4bae9;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.36),
+    inset 0 -5px 9px rgba(0, 0, 0, 0.2),
+    0 0 0 4px rgba(10, 10, 9, 0.58),
+    0 6px 16px rgba(0, 0, 0, 0.38);
   color: var(--bg);
 }
 
 .wii-pill-btn--primary:hover,
 .wii-pill-btn--primary:focus-visible {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
+  filter: brightness(1.07);
+  border-color: #e4d2f3;
   color: var(--bg);
 }
 
 /* =========================================
-   MENÚ DE PAUSA / GAME OVER DENTRO DEL CRT
+   MENÚ DE PAUSA / GAME OVER CON SILUETA WII
    ========================================= */
 .ingame-overlay {
   position: absolute;
@@ -298,16 +336,60 @@ button:focus-visible {
 }
 
 .pause-panel {
+  position: relative;
+  overflow: hidden;
   width: min(540px, 92%);
-  padding: clamp(20px, 3vw, 28px);
-  border-radius: 20px;
-  background-color: var(--surface);
-  border: 2px solid var(--accent);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+  padding: clamp(24px, 3.2vw, 34px) clamp(26px, 3.6vw, 38px);
+  background: radial-gradient(
+    120% 95% at 50% 6%,
+    #262622 0%,
+    #1c1c1a 58%,
+    #141412 100%
+  );
+  border: none;
   display: flex;
   flex-direction: column;
   gap: 18px;
   text-align: center;
+  -webkit-mask-image: var(--panel-mask);
+  mask-image: var(--panel-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.pause-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8%;
+  right: -8%;
+  height: 46%;
+  border-radius: 0 0 50% 50% / 0 0 28px 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(242, 240, 236, 0.055) 0%,
+    rgba(242, 240, 236, 0.01) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pause-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--panel-rim);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.pause-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 .pause-header {
@@ -343,15 +425,23 @@ button:focus-visible {
   min-width: 0;
   padding: 10px 14px;
   font-size: clamp(0.8rem, 1.35vw, 0.96rem);
-  box-shadow: none;
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 240, 236, 0.14),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.36);
+}
+
+.wii-pill-btn--primary.wii-pill-btn--sm {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.2);
 }
 
 /* Controles táctiles */
 .touch-controls {
   position: absolute;
-  bottom: 10px;
-  left: 14px;
-  right: 14px;
+  bottom: clamp(14px, 2.6%, 24px);
+  left: clamp(32px, 5%, 64px);
+  right: clamp(32px, 5%, 64px);
   z-index: 7;
   display: none;
   grid-template-columns: 1fr 1.4fr 1fr;
@@ -361,8 +451,9 @@ button:focus-visible {
 .touch-btn {
   padding: 10px;
   border-radius: 999px;
-  border: 2px solid var(--border-strong);
-  background-color: rgba(28, 28, 26, 0.9);
+  border: 2px solid #44443e;
+  background: linear-gradient(180deg, rgba(44, 44, 40, 0.92) 0%, rgba(24, 24, 22, 0.92) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(242, 240, 236, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.42);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 0.82rem;
@@ -414,8 +505,8 @@ button:focus-visible {
   pointer-events: none;
   background: radial-gradient(
     ellipse at center,
-    transparent 60%,
-    rgba(0, 0, 0, 0.48) 100%
+    transparent 68%,
+    rgba(0, 0, 0, 0.34) 100%
   );
 }
 
@@ -466,7 +557,10 @@ button:focus-visible {
 
 .crt-screen.is-powering-off {
   background-color: #000000;
-  box-shadow: none;
+}
+
+.crt-screen.is-powering-off::after {
+  opacity: 0.25;
 }
 
 .crt-screen.is-powering-off #game-canvas,
@@ -486,6 +580,10 @@ button:focus-visible {
   .crt-screen {
     width: 100%;
     aspect-ratio: 4 / 3;
+  }
+
+  .pause-panel {
+    padding: 22px 24px;
   }
 
   .banner-tray {

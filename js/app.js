@@ -19,6 +19,9 @@ const I18N = {
     prev: "Anterior",
     next: "Siguiente",
     open_project: "Abrir",
+    channel_back: "Volver",
+    channel_tag_prefix: "PROYECTO",
+    channel_no_repo: "Sin repositorio público",
   },
   en: {
     skip_content: "Skip to content",
@@ -37,6 +40,9 @@ const I18N = {
     prev: "Previous",
     next: "Next",
     open_project: "Open",
+    channel_back: "Back",
+    channel_tag_prefix: "PROJECT",
+    channel_no_repo: "No public repository",
   },
 };
 
@@ -45,9 +51,12 @@ const state = {
   activeIndex: 0,
   error: false,
   isTransitioning: false,
+  isChannelOpen: false,
+  channelProject: null,
 };
 
 const els = {
+  shell: document.getElementById("cf-shell"),
   stage: document.getElementById("stage"),
   track: document.getElementById("coverflow-track"),
   stagePrev: document.getElementById("stage-prev"),
@@ -58,13 +67,46 @@ const els = {
   title: document.getElementById("inspector-title"),
   desc: document.getElementById("inspector-desc"),
   btnOpen: document.getElementById("btn-open"),
+  chOverlay: document.getElementById("ch-overlay"),
+  chBg: document.getElementById("ch-bg"),
+  chTag: document.getElementById("ch-tag"),
+  chCoverFrame: document.getElementById("ch-cover-frame"),
+  chTitle: document.getElementById("ch-title"),
+  chDesc: document.getElementById("ch-desc"),
+  chTags: document.getElementById("ch-tags"),
+  chBack: document.getElementById("ch-back"),
+  chGithub: document.getElementById("ch-github"),
+  chOpen: document.getElementById("ch-open"),
 };
+
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+);
 
 let shell = null;
 let resizeRaf = null;
+let openTimer = null;
+let closeTimer = null;
+let lastFocusedEl = null;
 
 function formatCounter(index, total) {
   return `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+}
+
+function getProjectOpenUrl(project) {
+  return project?.path || project?.url || "";
+}
+
+function getProjectGithubUrl(project) {
+  const raw = (project?.github || project?.repo || "").trim();
+  return /^https?:\/\//i.test(raw) ? raw : "";
+}
+
+function isProjectReady(project) {
+  return (
+    project?.status === "ready" &&
+    Boolean(getProjectOpenUrl(project) || getProjectGithubUrl(project))
+  );
 }
 
 function createCdrFallback(project) {
@@ -250,14 +292,170 @@ function updateCoverFlowPositions() {
 }
 
 function resetInteractiveState() {
+  if (openTimer) {
+    clearTimeout(openTimer);
+    openTimer = null;
+  }
   state.isTransitioning = false;
   els.track.querySelectorAll(".jewel-case").forEach((el) => {
     el.classList.remove("is-opening", "is-glitching");
   });
 }
 
+function populateChannel(project) {
+  const lang = shell.getLang();
+  els.chTag.textContent = `${shell.t("channel_tag_prefix")} · ${project.year || "—"}`;
+  els.chTitle.textContent = project.title || "—";
+  els.chDesc.textContent =
+    project.description?.[lang] || project.description?.es || "";
+
+  els.chTags.innerHTML = "";
+  (project.tags || []).forEach((tag) => {
+    const li = document.createElement("li");
+    li.textContent = tag;
+    els.chTags.appendChild(li);
+  });
+
+  els.chBg.innerHTML = "";
+  els.chCoverFrame.innerHTML = "";
+
+  const bgSrc = (project.background || "").trim();
+  if (bgSrc) {
+    const bgImg = document.createElement("img");
+    bgImg.src = bgSrc;
+    bgImg.alt = "";
+    bgImg.decoding = "async";
+    bgImg.addEventListener("error", () => bgImg.remove());
+    els.chBg.appendChild(bgImg);
+  }
+
+  const coverSrc = (project.cover || "").trim();
+  if (coverSrc) {
+    const coverImg = document.createElement("img");
+    coverImg.className = "ch-cover-img";
+    coverImg.src = coverSrc;
+    coverImg.alt = project.title || "";
+    coverImg.decoding = "async";
+    coverImg.addEventListener("error", () => {
+      coverImg.remove();
+      els.chCoverFrame.appendChild(createCdrFallback(project));
+    });
+    els.chCoverFrame.appendChild(coverImg);
+  } else {
+    els.chCoverFrame.appendChild(createCdrFallback(project));
+  }
+
+  const githubUrl = getProjectGithubUrl(project);
+  if (githubUrl) {
+    els.chGithub.setAttribute("href", githubUrl);
+    els.chGithub.setAttribute("aria-disabled", "false");
+    els.chGithub.removeAttribute("title");
+    els.chGithub.tabIndex = 0;
+  } else {
+    els.chGithub.removeAttribute("href");
+    els.chGithub.setAttribute("aria-disabled", "true");
+    els.chGithub.setAttribute("title", shell.t("channel_no_repo"));
+    els.chGithub.tabIndex = -1;
+  }
+
+  const openUrl = getProjectOpenUrl(project);
+  if (openUrl) {
+    els.chOpen.setAttribute("href", openUrl);
+    els.chOpen.setAttribute("aria-disabled", "false");
+    els.chOpen.tabIndex = 0;
+  } else {
+    els.chOpen.removeAttribute("href");
+    els.chOpen.setAttribute("aria-disabled", "true");
+    els.chOpen.tabIndex = -1;
+  }
+}
+
+function openChannelScreen(project) {
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+
+  state.isTransitioning = false;
+  state.isChannelOpen = true;
+  state.channelProject = project;
+  lastFocusedEl = document.activeElement;
+
+  populateChannel(project);
+
+  if (els.shell) els.shell.inert = true;
+  els.chOverlay.classList.remove("is-hidden");
+  void els.chOverlay.offsetWidth;
+  els.chOverlay.classList.add("is-open");
+
+  if (els.chOpen.getAttribute("aria-disabled") === "false") {
+    els.chOpen.focus();
+  } else if (els.chGithub.getAttribute("aria-disabled") === "false") {
+    els.chGithub.focus();
+  } else {
+    els.chBack.focus();
+  }
+}
+
+function closeChannelScreen() {
+  if (!state.isChannelOpen) return;
+
+  playTick();
+  state.isChannelOpen = false;
+  els.chOverlay.classList.remove("is-open");
+  if (els.shell) els.shell.inert = false;
+  resetInteractiveState();
+
+  const finishClose = () => {
+    if (state.isChannelOpen) return;
+    els.chOverlay.classList.add("is-hidden");
+    state.channelProject = null;
+    closeTimer = null;
+
+    if (lastFocusedEl && document.contains(lastFocusedEl)) {
+      lastFocusedEl.focus();
+    } else {
+      const activeItem = els.track.querySelector(".jewel-case.is-active");
+      if (activeItem) activeItem.focus();
+    }
+    lastFocusedEl = null;
+  };
+
+  if (prefersReducedMotion.matches) {
+    finishClose();
+  } else {
+    closeTimer = setTimeout(finishClose, 200);
+  }
+}
+
+function openChannelWithTransition(index, item) {
+  if (state.isTransitioning || state.isChannelOpen) return;
+
+  const project = state.projects[index];
+  if (!project) return;
+
+  if (isProjectReady(project)) {
+    state.isTransitioning = true;
+    playOpen();
+    if (item) item.classList.add("is-opening");
+    const delay = prefersReducedMotion.matches || !item ? 0 : 280;
+    openTimer = setTimeout(() => {
+      openTimer = null;
+      openChannelScreen(project);
+    }, delay);
+  } else {
+    playGlitch();
+    if (item) {
+      item.classList.remove("is-glitching");
+      void item.offsetWidth;
+      item.classList.add("is-glitching");
+    }
+    els.desc.textContent = shell.t("unrecorded_disc");
+  }
+}
+
 function handleCaseClick(index, item) {
-  if (state.isTransitioning) return;
+  if (state.isTransitioning || state.isChannelOpen) return;
 
   if (index !== state.activeIndex) {
     resetInteractiveState();
@@ -269,25 +467,7 @@ function handleCaseClick(index, item) {
     return;
   }
 
-  const project = state.projects[state.activeIndex];
-  if (!project) return;
-
-  if (project.status === "ready") {
-    const targetUrl = project.path || project.url;
-    if (!targetUrl) return;
-    state.isTransitioning = true;
-    playOpen();
-    item.classList.add("is-opening");
-    setTimeout(() => {
-      window.location.href = targetUrl;
-    }, 340);
-  } else {
-    playGlitch();
-    item.classList.remove("is-glitching");
-    void item.offsetWidth;
-    item.classList.add("is-glitching");
-    els.desc.textContent = shell.t("unrecorded_disc");
-  }
+  openChannelWithTransition(index, item);
 }
 
 function renderProject() {
@@ -330,9 +510,9 @@ function renderProject() {
   els.stagePrev.disabled = !hasMultiple;
   els.stageNext.disabled = !hasMultiple;
 
-  const targetUrl = project.path || project.url;
-  if (project.status === "ready" && targetUrl) {
-    els.btnOpen.setAttribute("href", targetUrl);
+  const targetUrl = getProjectOpenUrl(project);
+  if (isProjectReady(project)) {
+    els.btnOpen.setAttribute("href", targetUrl || getProjectGithubUrl(project));
     els.btnOpen.setAttribute("aria-disabled", "false");
     els.btnOpen.tabIndex = 0;
   } else {
@@ -343,7 +523,13 @@ function renderProject() {
 }
 
 function navigate(delta) {
-  if (state.projects.length <= 1 || state.isTransitioning) return;
+  if (
+    state.projects.length <= 1 ||
+    state.isTransitioning ||
+    state.isChannelOpen
+  ) {
+    return;
+  }
   resetInteractiveState();
   state.activeIndex =
     (state.activeIndex + delta + state.projects.length) % state.projects.length;
@@ -375,7 +561,78 @@ function setupEvents() {
   els.stagePrev.addEventListener("click", () => navigate(-1));
   els.stageNext.addEventListener("click", () => navigate(1));
 
+  els.btnOpen.addEventListener("click", (e) => {
+    if (els.btnOpen.getAttribute("aria-disabled") === "true") {
+      e.preventDefault();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    const activeItem = els.track.querySelector(".jewel-case.is-active");
+    openChannelWithTransition(state.activeIndex, activeItem);
+  });
+
+  els.chBack.addEventListener("click", closeChannelScreen);
+
+  els.chOverlay.addEventListener("click", (e) => {
+    if (e.target === els.chOverlay) closeChannelScreen();
+  });
+
+  els.chGithub.addEventListener("click", (e) => {
+    if (els.chGithub.getAttribute("aria-disabled") === "true") {
+      e.preventDefault();
+      return;
+    }
+    playOpen();
+  });
+
+  els.chOpen.addEventListener("click", (e) => {
+    if (els.chOpen.getAttribute("aria-disabled") === "true") {
+      e.preventDefault();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    const href = els.chOpen.getAttribute("href");
+    if (!href) return;
+    e.preventDefault();
+    playOpen();
+    setTimeout(
+      () => {
+        window.location.href = href;
+      },
+      prefersReducedMotion.matches ? 0 : 220,
+    );
+  });
+
   document.addEventListener("keydown", (e) => {
+    if (state.isChannelOpen) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeChannelScreen();
+      } else if (e.key === "Tab") {
+        const focusable = Array.from(
+          els.chOverlay.querySelectorAll(
+            'button:not([disabled]), a[href]:not([aria-disabled="true"])',
+          ),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "ArrowLeft") navigate(-1);
     else if (e.key === "ArrowRight") navigate(1);
@@ -390,6 +647,7 @@ function setupEvents() {
   els.stage.addEventListener(
     "wheel",
     (e) => {
+      if (state.isChannelOpen) return;
       const delta =
         Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(delta) < 12 || wheelLock) return;
@@ -407,6 +665,7 @@ function setupEvents() {
   els.stage.addEventListener(
     "touchstart",
     (e) => {
+      if (state.isChannelOpen) return;
       touchStartX = e.changedTouches[0].clientX;
     },
     { passive: true },
@@ -414,6 +673,7 @@ function setupEvents() {
   els.stage.addEventListener(
     "touchend",
     (e) => {
+      if (state.isChannelOpen) return;
       const diff = touchStartX - e.changedTouches[0].clientX;
       if (Math.abs(diff) > 40) navigate(diff > 0 ? 1 : -1);
     },
@@ -427,6 +687,9 @@ function init() {
     onLangChange: () => {
       updateCaseAriaLabels();
       renderProject();
+      if (state.isChannelOpen && state.channelProject) {
+        populateChannel(state.channelProject);
+      }
     },
   });
 

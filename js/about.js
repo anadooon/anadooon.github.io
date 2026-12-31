@@ -43,27 +43,27 @@ const I18N = {
 };
 
 const TECHS = [
-  { name: "HTML5", url: "https://cdn.simpleicons.org/html5" },
-  { name: "CSS3", url: "https://cdn.simpleicons.org/css" },
-  { name: "JavaScript", url: "https://cdn.simpleicons.org/javascript" },
+  { name: "HTML5", url: "./assets/icons/html5.svg" },
+  { name: "CSS3", url: "./assets/icons/css.svg" },
+  { name: "JavaScript", url: "./assets/icons/javascript.svg" },
   {
     name: "Java",
-    url: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-plain.svg",
+    url: "./assets/icons/java-plain.svg",
   },
-  { name: "PHP", url: "https://cdn.simpleicons.org/php" },
-  { name: "Python", url: "https://cdn.simpleicons.org/python" },
-  { name: "SQL / MySQL", url: "https://cdn.simpleicons.org/mysql" },
-  { name: "Linux", url: "https://cdn.simpleicons.org/linux" },
+  { name: "PHP", url: "./assets/icons/php.svg" },
+  { name: "Python", url: "./assets/icons/python.svg" },
+  { name: "SQL / MySQL", url: "./assets/icons/mysql.svg" },
+  { name: "Linux", url: "./assets/icons/linux.svg" },
   {
     name: "Windows",
-    url: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/windows11/windows11-original.svg",
+    url: "./assets/icons/windows11-original.svg",
   },
-  { name: "Git", url: "https://cdn.simpleicons.org/git" },
-  { name: "GitHub", url: "https://cdn.simpleicons.org/github" },
-  { name: "Bash", url: "https://cdn.simpleicons.org/gnubash" },
+  { name: "Git", url: "./assets/icons/git.svg" },
+  { name: "GitHub", url: "./assets/icons/github.svg" },
+  { name: "Bash", url: "./assets/icons/gnubash.svg" },
   {
     name: "VS Code",
-    url: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-plain.svg",
+    url: "./assets/icons/vscode-plain.svg",
   },
 ];
 

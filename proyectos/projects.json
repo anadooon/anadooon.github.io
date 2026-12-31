@@ -16,13 +16,15 @@
     "title": "PokéCheck",
     "year": "2025",
     "path": "./pokecheck/",
+    "github": "https://github.com/anadooon/...",
     "cover": "../assets/covers/pokecheck.png",
+    "background": "../assets/backgrounds/pokecheck.png",
     "tags": ["Web App", "Pokémon", "Tools"],
     "description": {
       "es": "Herramienta web para consultar y verificar información de Pokémon de forma rápida.",
       "en": "Web tool to look up and verify Pokémon data quickly."
     }
-  },
+  } ,
   {
     "id": "empty-02",
     "status": "empty",
